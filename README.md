@@ -91,6 +91,9 @@ The repository uses test-driven commits, a protected `master` workflow, and capi
 - [Manual Smoke Test](docs/MANUAL_SMOKE_TEST.md)
 - [Release Process](docs/RELEASE_PROCESS.md)
 - [Known Limitations](docs/KNOWN_LIMITATIONS.md)
+- [Canonical Content Package](source/CANONICAL_CONTENT_PACKAGE.json)
+- [D&D 5e Item Source Snapshot](source/ITEM_SOURCE_SNAPSHOT.json)
+- [Export Envelope Example](source/EXPORT_ENVELOPE_EXAMPLE.json)
 - [Foundry v13 Audit](audit/FOUNDRY_V13_AUDIT.md)
 - [Quality Gate Report](audit/QUALITY_GATE_REPORT.md)
 

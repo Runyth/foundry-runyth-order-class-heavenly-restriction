@@ -17,4 +17,5 @@ This engineering log records quality improvements in implementation order rather
 13. Enforced world privilege, actor control, and managed Item presence checks.
 14. Added viewport-safe window restoration and actor/level-aware disabled dashboard actions.
 15. Added repository, operator, compatibility, security, UX, source-fidelity, testing, release, and known-limitation documentation.
-16. Added reproducible three-archive packaging, archive extraction verification, inventories, checksums, and release evidence.
+16. Added canonical provenance migration fallback, missing subclass restoration, precise Fighter/subclass sync triggers, and transactional feature-resource rollback.
+17. Added reproducible three-archive packaging, archive extraction verification, inventories, checksums, and release evidence.

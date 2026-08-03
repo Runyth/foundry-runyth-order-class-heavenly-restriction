@@ -10,7 +10,7 @@ All notable changes to **Runyth Order: Class Heavenly Restriction** are document
 - Added a Foundry v13 `ApplicationV2` dashboard for content, actor, resource, import/export, health, and operation-log workflows.
 - Added idempotent world import/update for seven feature Items and one subclass Item.
 - Added deterministic Item Grant advancements that reference the imported world Items.
-- Added actor installation, repeatable synchronisation, level-down cleanup, removal, and long-rest resource restoration.
+- Added actor installation, repeatable synchronisation, missing-subclass restoration, level-down cleanup, removal, and long-rest resource restoration.
 - Added Arcane Interference DC calculation using the selected Strength or Dexterity modifier.
 - Added Perfect Parry rolling through the public namespaced Foundry Roll API.
 - Added a timed Absolute Restriction Active Effect for movement-speed doubling and explicit chat guidance for contextual clauses.
@@ -29,6 +29,8 @@ All notable changes to **Runyth Order: Class Heavenly Restriction** are document
 - Restricted world import, deletion, and export operations to Game Masters.
 - Enforced actor ownership or Game Master access for actor mutations and feature controls.
 - Enforced installed subclass, installed feature Item, Fighter level, and remaining-resource checks before feature execution.
+- Restored consumed resources automatically when a roll, chat, or effect workflow fails before successful completion.
+- Added canonical Runyth Order provenance fallback so updates recognise managed documents even when legacy local flags are absent.
 - Added destructive-action confirmation and installer-purity verification.
 - Avoided dynamic code evaluation, direct `innerHTML` assignment, private Foundry API calls, and legacy ApplicationV1 classes.
 
@@ -36,7 +38,7 @@ All notable changes to **Runyth Order: Class Heavenly Restriction** are document
 
 - Added source-fidelity tests for every supplied feature, restriction, formula, range, duration, and level.
 - Added unit tests for proficiency, DC, resource, level-unlock, and immutable resource-consumption rules.
-- Added mocked Foundry integration tests for idempotent imports, actor lifecycle operations, security boundaries, and feature gates.
+- Added mocked Foundry integration tests for idempotent imports, actor lifecycle operations, migration fallback, transactional rollback, security boundaries, and feature gates.
 - Added manifest, dependency, localisation, content-schema, deprecation, private-API, build, and release-layout audits.
 - Added a recorded initial failing test phase to demonstrate the red-green test-driven workflow.
 
