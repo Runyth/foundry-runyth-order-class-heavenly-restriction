@@ -70,7 +70,10 @@ test("actor auto-synchronisation reacts only to the Fighter class or managed sub
     system: { identifier: "heavenly-restriction" },
     flags: {
       "runyth-order": {
-        source: { moduleId: "runyth-order-class-heavenly-restriction" }
+        source: {
+          moduleId: "runyth-order-class-heavenly-restriction",
+          contentId: "heavenly-restriction"
+        }
       }
     }
   }), true);

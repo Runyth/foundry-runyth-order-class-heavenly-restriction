@@ -12,10 +12,11 @@ export function computeArcaneInterferenceDc(proficiencyBonus, abilityModifier) {
 export function createResourceState(proficiencyBonus, fighterLevel = 20) {
   const max = Math.max(2, Math.min(6, Number(proficiencyBonus) || 2));
   const level = Number(fighterLevel) || 0;
+  const arcaneInterferenceMax = level >= FEATURE_LEVELS["arcane-interference"] ? max : 0;
   const perfectParryMax = level >= FEATURE_LEVELS["perfect-parry"] ? max : 0;
   const absoluteRestrictionMax = level >= FEATURE_LEVELS["absolute-restriction"] ? 1 : 0;
   return {
-    arcaneInterference: { value: max, max },
+    arcaneInterference: { value: arcaneInterferenceMax, max: arcaneInterferenceMax },
     perfectParry: { value: perfectParryMax, max: perfectParryMax },
     absoluteRestriction: { value: absoluteRestrictionMax, max: absoluteRestrictionMax }
   };

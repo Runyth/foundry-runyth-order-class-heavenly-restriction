@@ -36,11 +36,21 @@ function assertActorControl(actor) {
 }
 
 function sourceContentId(document) {
-  return document.getFlag(MODULE_ID, "contentId") ?? document.flags?.[MODULE_ID]?.contentId ?? null;
+  return document.getFlag?.(MODULE_ID, "contentId")
+    ?? document.flags?.[MODULE_ID]?.contentId
+    ?? document.flags?.["runyth-order"]?.source?.contentId
+    ?? null;
 }
 
 function isModuleDocument(document) {
   return document.flags?.["runyth-order"]?.source?.moduleId === MODULE_ID;
+}
+
+export function shouldSynchroniseActorFromItem(item) {
+  const identifier = item?.system?.identifier;
+  if (item?.type === "class") return identifier === "fighter";
+  if (item?.type !== "subclass") return false;
+  return isModuleDocument(item) && sourceContentId(item) === CONTENT_PACKAGE.subclass.id;
 }
 
 function escapeHtml(value) {
@@ -236,6 +246,12 @@ export async function syncActorFeatures(actor) {
   const existingIds = new Set(managed.map(sourceContentId));
   const createSources = [];
 
+  if (!existingIds.has(CONTENT_PACKAGE.subclass.id)) {
+    const subclass = createSubclassSource(CONTENT_PACKAGE, {});
+    subclass.system.advancement = [];
+    createSources.push(subclass);
+  }
+
   for (const featureData of CONTENT_PACKAGE.subclass.features) {
     if (unlockedIds.has(featureData.id) && !existingIds.has(featureData.id)) {
       createSources.push(createFeatureSource(featureData));
@@ -295,76 +311,108 @@ function assertFeatureUnlocked(actor, featureId) {
   if (!installed) throw new Error(localize("Errors.FeatureMissing"));
 }
 
-async function consumeActorResource(actor, key, featureId) {
+async function withConsumedActorResource(actor, key, featureId, operation) {
   assertActorControl(actor);
   if (!isActorInstalled(actor)) throw new Error(localize("Errors.SubclassNotInstalled"));
   assertFeatureUnlocked(actor, featureId);
-  const state = actor.getFlag(MODULE_ID, "resources")
-    ?? createResourceState(getActorProficiency(actor), getFighterLevel(actor));
-  const result = consumeResource(state, key);
+  const previousState = structuredClone(
+    actor.getFlag(MODULE_ID, "resources")
+      ?? createResourceState(getActorProficiency(actor), getFighterLevel(actor))
+  );
+  const result = consumeResource(previousState, key);
   if (!result.consumed) throw new Error(localize("Errors.NoUses"));
   await actor.setFlag(MODULE_ID, "resources", result.state);
-  return result.state[key];
+  try {
+    return await operation(result.state[key]);
+  } catch (error) {
+    await actor.setFlag(MODULE_ID, "resources", previousState);
+    throw error;
+  }
 }
 
 export async function useArcaneInterference(actor) {
-  const remaining = await consumeActorResource(actor, "arcaneInterference", "arcane-interference");
-  const ability = actor.getFlag(MODULE_ID, "interferenceAbility") ?? "str";
-  const modifier = Number(actor.system?.abilities?.[ability]?.mod ?? 0);
-  const proficiency = getActorProficiency(actor);
-  const dc = computeArcaneInterferenceDc(proficiency, modifier);
-  const content = `<section class="rohr-chat-card"><h3>${escapeHtml(localize("Features.ArcaneInterference"))}</h3><p>${escapeHtml(localize("Chat.ArcaneInterference", { dc, proficiency }))}</p><p>${escapeHtml(localize("Chat.RemainingUses", { value: remaining.value, max: remaining.max }))}</p></section>`;
-  await foundry.documents.ChatMessage.create({
-    speaker: foundry.documents.ChatMessage.getSpeaker({ actor }),
-    content,
-    flags: { [MODULE_ID]: { feature: "arcane-interference", dc } }
-  });
-  return { dc, remaining };
+  return withConsumedActorResource(
+    actor,
+    "arcaneInterference",
+    "arcane-interference",
+    async (remaining) => {
+      const ability = actor.getFlag(MODULE_ID, "interferenceAbility") ?? "str";
+      const modifier = Number(actor.system?.abilities?.[ability]?.mod ?? 0);
+      const proficiency = getActorProficiency(actor);
+      const dc = computeArcaneInterferenceDc(proficiency, modifier);
+      const content = `<section class="rohr-chat-card"><h3>${escapeHtml(localize("Features.ArcaneInterference"))}</h3><p>${escapeHtml(localize("Chat.ArcaneInterference", { dc, proficiency }))}</p><p>${escapeHtml(localize("Chat.RemainingUses", { value: remaining.value, max: remaining.max }))}</p></section>`;
+      await foundry.documents.ChatMessage.create({
+        speaker: foundry.documents.ChatMessage.getSpeaker({ actor }),
+        content,
+        flags: { [MODULE_ID]: { feature: "arcane-interference", dc } }
+      });
+      return { dc, remaining };
+    }
+  );
 }
 
 export async function usePerfectParry(actor) {
-  const remaining = await consumeActorResource(actor, "perfectParry", "perfect-parry");
-  const rollData = actor.getRollData();
-  const roll = await new foundry.dice.Roll("1d10 + @prof + @abilities.str.mod", rollData).evaluate();
-  await roll.toMessage({
-    speaker: foundry.documents.ChatMessage.getSpeaker({ actor }),
-    flavor: localize("Chat.PerfectParry", { actor: actor.name })
-  });
-  return { total: roll.total, remaining };
+  return withConsumedActorResource(
+    actor,
+    "perfectParry",
+    "perfect-parry",
+    async (remaining) => {
+      const rollData = actor.getRollData();
+      const roll = await new foundry.dice.Roll("1d10 + @prof + @abilities.str.mod", rollData).evaluate();
+      await roll.toMessage({
+        speaker: foundry.documents.ChatMessage.getSpeaker({ actor }),
+        flavor: localize("Chat.PerfectParry", { actor: actor.name })
+      });
+      return { total: roll.total, remaining };
+    }
+  );
 }
 
 export async function activateAbsoluteRestriction(actor) {
-  const remaining = await consumeActorResource(actor, "absoluteRestriction", "absolute-restriction");
-  const existing = actor.effects.find((effect) => effect.getFlag(MODULE_ID, "absoluteRestriction") === true);
-  if (existing) await existing.delete();
-  const effect = await actor.createEmbeddedDocuments("ActiveEffect", [{
-    name: localize("Features.AbsoluteRestriction"),
-    img: "icons/magic/control/buff-strength-muscle-damage-orange.webp",
-    origin: actor.uuid,
-    disabled: false,
-    duration: { seconds: 60, rounds: 10 },
-    changes: ["walk", "climb", "fly", "swim", "burrow"].map((type) => ({
-      key: `system.attributes.movement.${type}`,
-      mode: 1,
-      value: "2",
-      priority: 20
-    })),
-    flags: {
-      [MODULE_ID]: { absoluteRestriction: true },
-      "runyth-order": {
-        source: {
-          moduleId: MODULE_ID,
-          providerId: MODULE_ID,
-          version: MODULE_VERSION,
-          schemaVersion: 1,
-          contentId: "absolute-restriction-effect"
+  return withConsumedActorResource(
+    actor,
+    "absoluteRestriction",
+    "absolute-restriction",
+    async (remaining) => {
+      const existing = actor.effects.find((effect) => effect.getFlag(MODULE_ID, "absoluteRestriction") === true);
+      if (existing) await existing.delete();
+      const effect = await actor.createEmbeddedDocuments("ActiveEffect", [{
+        name: localize("Features.AbsoluteRestriction"),
+        img: "icons/magic/control/buff-strength-muscle-damage-orange.webp",
+        origin: actor.uuid,
+        disabled: false,
+        duration: { seconds: 60, rounds: 10 },
+        changes: ["walk", "climb", "fly", "swim", "burrow"].map((type) => ({
+          key: `system.attributes.movement.${type}`,
+          mode: 1,
+          value: "2",
+          priority: 20
+        })),
+        flags: {
+          [MODULE_ID]: { absoluteRestriction: true },
+          "runyth-order": {
+            source: {
+              moduleId: MODULE_ID,
+              providerId: MODULE_ID,
+              version: MODULE_VERSION,
+              schemaVersion: 1,
+              contentId: "absolute-restriction-effect"
+            }
+          }
         }
+      }]);
+      const content = `<section class="rohr-chat-card"><h3>${escapeHtml(localize("Features.AbsoluteRestriction"))}</h3><p>${escapeHtml(localize("Chat.AbsoluteRestriction"))}</p><p>${escapeHtml(localize("Chat.RemainingUses", { value: remaining.value, max: remaining.max }))}</p></section>`;
+      try {
+        await foundry.documents.ChatMessage.create({
+          speaker: foundry.documents.ChatMessage.getSpeaker({ actor }),
+          content
+        });
+      } catch (error) {
+        logger.warn("Absolute Restriction was activated, but its chat reminder could not be created.", error);
       }
+      return { effect: effect[0], remaining };
     }
-  }]);
-  const content = `<section class="rohr-chat-card"><h3>${escapeHtml(localize("Features.AbsoluteRestriction"))}</h3><p>${escapeHtml(localize("Chat.AbsoluteRestriction"))}</p><p>${escapeHtml(localize("Chat.RemainingUses", { value: remaining.value, max: remaining.max }))}</p></section>`;
-  await foundry.documents.ChatMessage.create({ speaker: foundry.documents.ChatMessage.getSpeaker({ actor }), content });
-  return { effect: effect[0], remaining };
+  );
 }
 
 export function getDashboardContext() {
@@ -401,8 +449,13 @@ export function isBlockedArcaneUse(activity) {
   if (!actor || !isActorInstalled(actor)) return false;
   if (item.type === "spell") return true;
   if (item.type === "consumable" && item.system?.type?.value === "scroll") return true;
-  const requirements = String(item.system?.requirements ?? item.system?.prerequisites?.value ?? "").toLowerCase();
-  return requirements.includes("spellcaster");
+  const requirementFields = [
+    item.system?.requirements,
+    item.system?.prerequisites?.value,
+    item.system?.attunement?.requirements,
+    item.system?.attunementRequirements
+  ];
+  return requirementFields.some((value) => String(value ?? "").toLowerCase().includes("spellcaster"));
 }
 
 export async function handleLongRest(actor, result) {

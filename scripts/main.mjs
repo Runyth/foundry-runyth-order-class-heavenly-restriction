@@ -13,6 +13,7 @@ import {
   installOnActor,
   isBlockedArcaneUse,
   resetActorResources,
+  shouldSynchroniseActorFromItem,
   syncActorFeatures,
   uninstallFromActor,
   useArcaneInterference,
@@ -92,8 +93,7 @@ Hooks.on("updateItem", (item) => {
   const actor = item.parent;
   if (!actor || !game.settings.get(MODULE_ID, SETTING_KEYS.autoSyncActorFeatures)) return;
   if (!actor.getFlag(MODULE_ID, "installed")) return;
-  const identifier = item.system?.identifier;
-  if (item.type !== "class" && item.type !== "subclass" && identifier !== "fighter") return;
+  if (!shouldSynchroniseActorFromItem(item)) return;
   clearTimeout(syncTimers.get(actor.id));
   syncTimers.set(actor.id, setTimeout(() => {
     syncTimers.delete(actor.id);
