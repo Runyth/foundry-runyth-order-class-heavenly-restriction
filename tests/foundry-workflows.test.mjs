@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  activateAbsoluteRestriction,
   importWorldContent,
   installOnActor,
   syncActorFeatures,
-  uninstallFromActor
+  uninstallFromActor,
+  usePerfectParry
 } from "../scripts/services/foundry-service.mjs";
 
 const MODULE_ID = "runyth-order-class-heavenly-restriction";
@@ -184,4 +186,20 @@ test("actor installation, level synchronisation, and uninstall are repeatable", 
   assert.equal(removed.deletedItems, 7);
   assert.equal(actor.getFlag(MODULE_ID, "installed"), undefined);
   assert.equal(actor.items.filter((item) => item.flags?.[MODULE_ID]).length, 0);
+});
+
+
+test("feature controls enforce subclass level gates before consuming resources", async () => {
+  configureFoundryWorld();
+  const actor = createActor(3);
+  game.actors.push(actor);
+  await installOnActor(actor, "str");
+
+  await assert.rejects(() => usePerfectParry(actor), /level 10/i);
+  await assert.rejects(() => activateAbsoluteRestriction(actor), /level 18/i);
+  assert.deepEqual(actor.getFlag(MODULE_ID, "resources"), {
+    arcaneInterference: { value: 4, max: 4 },
+    perfectParry: { value: 0, max: 0 },
+    absoluteRestriction: { value: 0, max: 0 }
+  });
 });
