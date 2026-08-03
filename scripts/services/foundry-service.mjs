@@ -117,14 +117,30 @@ async function ensureContentFolder() {
   return existing ?? foundry.documents.Folder.create({ name, type: "Item", sorting: "a" });
 }
 
-async function upsertItem(source, existing, folderId) {
-  const prepared = { ...source, folder: folderId };
-  if (existing) {
-    await existing.update(prepared, { diff: false, recursive: false });
-    return { document: existing, created: false };
+async function upsertItemBatch(entries, existingByContentId, folderId) {
+  const createSources = [];
+  const updateSources = [];
+  for (const entry of entries) {
+    const prepared = { ...entry.source, folder: folderId };
+    const existing = existingByContentId.get(entry.contentId);
+    if (existing) updateSources.push({ _id: existing.id, ...prepared });
+    else createSources.push(prepared);
   }
-  const document = await foundry.documents.Item.create(prepared);
-  return { document, created: true };
+
+  const updatedDocuments = updateSources.length
+    ? await foundry.documents.Item.updateDocuments(updateSources, { diff: false, recursive: false })
+    : [];
+  const createdDocuments = createSources.length
+    ? await foundry.documents.Item.createDocuments(createSources)
+    : [];
+  const documentsByContentId = new Map(
+    [...updatedDocuments, ...createdDocuments].map((document) => [sourceContentId(document), document])
+  );
+  return {
+    documentsByContentId,
+    created: createdDocuments.length,
+    updated: updatedDocuments.length
+  };
 }
 
 export async function importWorldContent(contentPackage = CONTENT_PACKAGE) {
@@ -134,25 +150,26 @@ export async function importWorldContent(contentPackage = CONTENT_PACKAGE) {
 
   const folder = await ensureContentFolder();
   const existingByContentId = new Map(getManagedWorldItems().map((item) => [sourceContentId(item), item]));
-  const itemUuidByContentId = {};
-  let created = 0;
-  let updated = 0;
-
-  for (const feature of contentPackage.subclass.features) {
-    const result = await upsertItem(createFeatureSource(feature), existingByContentId.get(feature.id), folder.id);
-    itemUuidByContentId[feature.id] = result.document.uuid;
-    if (result.created) created += 1;
-    else updated += 1;
-  }
-
-  const subclassSource = createSubclassSource(contentPackage, itemUuidByContentId);
-  const subclassResult = await upsertItem(
-    subclassSource,
-    existingByContentId.get(contentPackage.subclass.id),
+  const featureBatch = await upsertItemBatch(
+    contentPackage.subclass.features.map((feature) => ({
+      contentId: feature.id,
+      source: createFeatureSource(feature)
+    })),
+    existingByContentId,
     folder.id
   );
-  if (subclassResult.created) created += 1;
-  else updated += 1;
+  const itemUuidByContentId = Object.fromEntries(
+    contentPackage.subclass.features.map((feature) => [
+      feature.id,
+      featureBatch.documentsByContentId.get(feature.id).uuid
+    ])
+  );
+  const subclassBatch = await upsertItemBatch([{
+    contentId: contentPackage.subclass.id,
+    source: createSubclassSource(contentPackage, itemUuidByContentId)
+  }], existingByContentId, folder.id);
+  const created = featureBatch.created + subclassBatch.created;
+  const updated = featureBatch.updated + subclassBatch.updated;
 
   await appendOperation("importWorldContent", { created, updated });
   return { created, updated, folderId: folder.id };
