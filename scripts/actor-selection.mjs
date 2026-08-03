@@ -84,8 +84,7 @@ export function getActorClassProfile(actor) {
   };
 }
 
-export function getDescendantFolderIds(folders, rootFolderId) {
-  const { childrenByParent } = createActorFolderIndex(folders);
+function collectDescendantFolderIds(childrenByParent, rootFolderId) {
   const descendants = new Set([rootFolderId]);
   const pending = [rootFolderId];
   while (pending.length) {
@@ -97,6 +96,10 @@ export function getDescendantFolderIds(folders, rootFolderId) {
     }
   }
   return descendants;
+}
+
+export function getDescendantFolderIds(folders, rootFolderId) {
+  return collectDescendantFolderIds(createActorFolderIndex(folders).childrenByParent, rootFolderId);
 }
 
 export function filterActorsForPicker(actors, folders, options = {}) {
@@ -113,7 +116,7 @@ export function filterActorsForPicker(actors, folders, options = {}) {
       folderMissing = true;
     } else {
       allowedFolderIds = recursive
-        ? getDescendantFolderIds(folderIndex.actorFolders, folderIdFilter)
+        ? collectDescendantFolderIds(folderIndex.childrenByParent, folderIdFilter)
         : new Set([folderIdFilter]);
     }
   }

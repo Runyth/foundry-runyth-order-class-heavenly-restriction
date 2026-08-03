@@ -103,6 +103,8 @@ fs.mkdirSync(testResultsDirectory, { recursive: true });
 
 const qualityOutput = run("npm", ["run", "check"], { capture: true });
 writeResult("quality-gates.txt", qualityOutput);
+const performanceOutput = run("npm", ["run", "benchmark:performance"], { capture: true });
+writeResult("performance-benchmark.txt", performanceOutput);
 writeResult("environment.txt", [
   `Release: ${MODULE_TITLE} v${MODULE_VERSION}`,
   `Generated: ${new Date().toISOString()}`,

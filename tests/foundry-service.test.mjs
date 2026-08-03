@@ -5,6 +5,7 @@ import {
   getActorProficiency,
   getDashboardContext,
   getFighterLevel,
+  invalidateDashboardContext,
   isBlockedArcaneUse,
   shouldSynchroniseActorFromItem
 } from "../scripts/services/foundry-service.mjs";
@@ -136,4 +137,62 @@ test("dashboard context reports actual class profiles and honours hierarchical f
   assert.equal(context.actors[0].fighterLevel, 8);
   assert.equal(context.actors[0].classSummary, "Fighter 8");
   assert.equal(context.actorPickerRows.some((row) => row.isFolder && row.id === "party"), true);
+});
+
+
+test("dashboard context caches class profiles until an explicit world invalidation", () => {
+  let identifierReads = 0;
+  const classItem = {
+    type: "class",
+    name: "Fighter",
+    get identifier() {
+      identifierReads += 1;
+      return "fighter";
+    },
+    system: { levels: 6 }
+  };
+  globalThis.game = {
+    version: "13.351",
+    system: { version: "5.3.3" },
+    user: { isGM: true },
+    actors: [{
+      id: "cached",
+      name: "Cached Fighter",
+      type: "character",
+      isOwner: true,
+      folder: null,
+      items: [classItem],
+      system: { details: { level: 6 } },
+      getFlag() {
+        return undefined;
+      }
+    }],
+    folders: [],
+    items: [],
+    modules: new Map([["runyth-order", { active: true }]]),
+    settings: {
+      get(namespace, key) {
+        return {
+          hierarchicalActorPicker: false,
+          actorFolderRecursive: true,
+          operationLog: []
+        }[key];
+      }
+    },
+    i18n: {
+      lang: "en",
+      format(key) {
+        return key;
+      }
+    }
+  };
+
+  invalidateDashboardContext();
+  getDashboardContext({ includeActorPickerRows: false });
+  getDashboardContext({ includeActorPickerRows: false });
+  assert.equal(identifierReads, 1);
+
+  invalidateDashboardContext();
+  getDashboardContext({ includeActorPickerRows: false });
+  assert.equal(identifierReads, 2);
 });
