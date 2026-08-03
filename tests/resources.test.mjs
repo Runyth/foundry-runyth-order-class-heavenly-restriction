@@ -5,7 +5,8 @@ import {
   calculateProficiencyBonus,
   computeArcaneInterferenceDc,
   createResourceState,
-  getUnlockedFeatureIds
+  getUnlockedFeatureIds,
+  synchroniseResourceState
 } from "../scripts/rules.mjs";
 
 test("proficiency bonus follows the 2024 level progression", () => {
@@ -31,6 +32,19 @@ test("resource state and feature unlocking are level-aware", () => {
     perfectParry: { value: 6, max: 6 },
     absoluteRestriction: { value: 1, max: 1 }
   });
+
+  assert.deepEqual(
+    synchroniseResourceState({
+      arcaneInterference: { value: 2, max: 3 },
+      perfectParry: { value: 0, max: 0 },
+      absoluteRestriction: { value: 0, max: 0 }
+    }, 4, 10),
+    {
+      arcaneInterference: { value: 3, max: 4 },
+      perfectParry: { value: 4, max: 4 },
+      absoluteRestriction: { value: 0, max: 0 }
+    }
+  );
   assert.deepEqual(getUnlockedFeatureIds(10), [
     "arcane-void",
     "superhuman-physique",

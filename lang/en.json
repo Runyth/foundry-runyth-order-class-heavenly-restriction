@@ -93,7 +93,9 @@
       "FighterLevel": "The selected actor must have at least 3 Fighter levels. Current Fighter level: {level}.",
       "Ability": "Arcane Interference must use Strength or Dexterity.",
       "NoUses": "No uses of this feature remain.",
-      "ImportFile": "Select a JSON export file first."
+      "ImportFile": "Select a JSON export file first.",
+      "SubclassNotInstalled": "Install Heavenly Restriction on the selected actor first.",
+      "FeatureLevel": "The selected actor has not unlocked this feature. Required Fighter level: {level}."
     }
   }
 }

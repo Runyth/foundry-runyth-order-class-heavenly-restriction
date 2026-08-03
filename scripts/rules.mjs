@@ -9,13 +9,30 @@ export function computeArcaneInterferenceDc(proficiencyBonus, abilityModifier) {
   return 8 + Number(proficiencyBonus) + Number(abilityModifier);
 }
 
-export function createResourceState(proficiencyBonus) {
+export function createResourceState(proficiencyBonus, fighterLevel = 20) {
   const max = Math.max(2, Math.min(6, Number(proficiencyBonus) || 2));
+  const level = Number(fighterLevel) || 0;
+  const perfectParryMax = level >= FEATURE_LEVELS["perfect-parry"] ? max : 0;
+  const absoluteRestrictionMax = level >= FEATURE_LEVELS["absolute-restriction"] ? 1 : 0;
   return {
     arcaneInterference: { value: max, max },
-    perfectParry: { value: max, max },
-    absoluteRestriction: { value: 1, max: 1 }
+    perfectParry: { value: perfectParryMax, max: perfectParryMax },
+    absoluteRestriction: { value: absoluteRestrictionMax, max: absoluteRestrictionMax }
   };
+}
+
+export function synchroniseResourceState(resourceState, proficiencyBonus, fighterLevel) {
+  const target = createResourceState(proficiencyBonus, fighterLevel);
+  const current = structuredClone(resourceState ?? {});
+  for (const [key, next] of Object.entries(target)) {
+    const previous = current[key] ?? { value: 0, max: 0 };
+    const spent = Math.max(0, Number(previous.max) - Number(previous.value));
+    current[key] = {
+      max: next.max,
+      value: Math.max(0, next.max - spent)
+    };
+  }
+  return current;
 }
 
 export function getUnlockedFeatureIds(fighterLevel) {

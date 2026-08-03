@@ -195,8 +195,8 @@ test("feature controls enforce subclass level gates before consuming resources",
   game.actors.push(actor);
   await installOnActor(actor, "str");
 
-  await assert.rejects(() => usePerfectParry(actor), /level 10/i);
-  await assert.rejects(() => activateAbsoluteRestriction(actor), /level 18/i);
+  await assert.rejects(() => usePerfectParry(actor), /FeatureLevel.*10/i);
+  await assert.rejects(() => activateAbsoluteRestriction(actor), /FeatureLevel.*18/i);
   assert.deepEqual(actor.getFlag(MODULE_ID, "resources"), {
     arcaneInterference: { value: 4, max: 4 },
     perfectParry: { value: 0, max: 0 },

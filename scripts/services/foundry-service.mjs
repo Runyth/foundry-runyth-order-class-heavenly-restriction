@@ -17,7 +17,8 @@ import {
   computeArcaneInterferenceDc,
   consumeResource,
   createResourceState,
-  getUnlockedFeatureIds
+  getUnlockedFeatureIds,
+  synchroniseResourceState
 } from "../rules.mjs";
 import { logger } from "../logger.mjs";
 
@@ -208,7 +209,7 @@ export async function installOnActor(actor, ability = "str") {
   if (sources.length) await actor.createEmbeddedDocuments("Item", sources);
   const proficiency = getActorProficiency(actor);
   const currentResources = actor.getFlag(MODULE_ID, "resources");
-  await setActorInstallationFlags(actor, ability, currentResources ?? createResourceState(proficiency));
+  await setActorInstallationFlags(actor, ability, currentResources ?? createResourceState(proficiency, level));
   await syncActorFeatures(actor);
   await appendOperation("installOnActor", { actorId: actor.id, actorName: actor.name, ability });
   return { actorId: actor.id, created: sources.length, level };
@@ -239,11 +240,11 @@ export async function syncActorFeatures(actor) {
   if (deleteIds.length) await actor.deleteEmbeddedDocuments("Item", deleteIds);
 
   const proficiency = getActorProficiency(actor);
-  const resources = structuredClone(actor.getFlag(MODULE_ID, "resources") ?? createResourceState(proficiency));
-  for (const key of ["arcaneInterference", "perfectParry"]) {
-    resources[key].max = proficiency;
-    resources[key].value = Math.min(resources[key].value, proficiency);
-  }
+  const resources = synchroniseResourceState(
+    actor.getFlag(MODULE_ID, "resources"),
+    proficiency,
+    level
+  );
   await actor.setFlag(MODULE_ID, "resources", resources);
   return { created: createSources.length, deleted: deleteIds.length };
 }
@@ -261,13 +262,28 @@ export async function uninstallFromActor(actor) {
 
 export async function resetActorResources(actor) {
   if (!isActorInstalled(actor)) return false;
-  await actor.setFlag(MODULE_ID, "resources", createResourceState(getActorProficiency(actor)));
+  await actor.setFlag(
+    MODULE_ID,
+    "resources",
+    createResourceState(getActorProficiency(actor), getFighterLevel(actor))
+  );
   logger.debug("Reset resources", actor.name);
   return true;
 }
 
-async function consumeActorResource(actor, key) {
-  const state = actor.getFlag(MODULE_ID, "resources") ?? createResourceState(getActorProficiency(actor));
+function assertFeatureUnlocked(actor, featureId) {
+  const minimumLevel = CONTENT_PACKAGE.subclass.features.find((feature) => feature.id === featureId)?.level;
+  const level = getFighterLevel(actor);
+  if (!minimumLevel || level < minimumLevel) {
+    throw new Error(localize("Errors.FeatureLevel", { level: minimumLevel ?? 0 }));
+  }
+}
+
+async function consumeActorResource(actor, key, featureId) {
+  if (!isActorInstalled(actor)) throw new Error(localize("Errors.SubclassNotInstalled"));
+  assertFeatureUnlocked(actor, featureId);
+  const state = actor.getFlag(MODULE_ID, "resources")
+    ?? createResourceState(getActorProficiency(actor), getFighterLevel(actor));
   const result = consumeResource(state, key);
   if (!result.consumed) throw new Error(localize("Errors.NoUses"));
   await actor.setFlag(MODULE_ID, "resources", result.state);
@@ -275,7 +291,7 @@ async function consumeActorResource(actor, key) {
 }
 
 export async function useArcaneInterference(actor) {
-  const remaining = await consumeActorResource(actor, "arcaneInterference");
+  const remaining = await consumeActorResource(actor, "arcaneInterference", "arcane-interference");
   const ability = actor.getFlag(MODULE_ID, "interferenceAbility") ?? "str";
   const modifier = Number(actor.system?.abilities?.[ability]?.mod ?? 0);
   const proficiency = getActorProficiency(actor);
@@ -290,7 +306,7 @@ export async function useArcaneInterference(actor) {
 }
 
 export async function usePerfectParry(actor) {
-  const remaining = await consumeActorResource(actor, "perfectParry");
+  const remaining = await consumeActorResource(actor, "perfectParry", "perfect-parry");
   const rollData = actor.getRollData();
   const roll = await new foundry.dice.Roll("1d10 + @prof + @abilities.str.mod", rollData).evaluate();
   await roll.toMessage({
@@ -301,7 +317,7 @@ export async function usePerfectParry(actor) {
 }
 
 export async function activateAbsoluteRestriction(actor) {
-  const remaining = await consumeActorResource(actor, "absoluteRestriction");
+  const remaining = await consumeActorResource(actor, "absoluteRestriction", "absolute-restriction");
   const existing = actor.effects.find((effect) => effect.getFlag(MODULE_ID, "absoluteRestriction") === true);
   if (existing) await existing.delete();
   const effect = await actor.createEmbeddedDocuments("ActiveEffect", [{
