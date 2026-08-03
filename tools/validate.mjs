@@ -10,6 +10,9 @@ const manifest = readJson("module.json");
 const packageJson = readJson("package.json");
 const locale = readJson("lang/en.json");
 const data = readJson("data/heavenly-restriction.json");
+const canonicalSnapshot = readJson("source/CANONICAL_CONTENT_PACKAGE.json");
+const itemSourceSnapshot = readJson("source/ITEM_SOURCE_SNAPSHOT.json");
+const exportEnvelopeSnapshot = readJson("source/EXPORT_ENVELOPE_EXAMPLE.json");
 
 if (manifest.id !== MODULE_ID) errors.push("module.json id does not match MODULE_ID.");
 if (manifest.title !== MODULE_TITLE) errors.push("module.json title does not match MODULE_TITLE.");
@@ -23,8 +26,38 @@ if (!dnd5e
   errors.push("D&D 5e 5.2.0–5.3.99 relationship must be verified against 5.3.3.");
 }
 const core = manifest.relationships?.requires?.find((entry) => entry.id === "runyth-order");
-if (!core || core.compatibility?.minimum !== "1.0.3") errors.push("Runyth Order 1.0.3+ requirement is missing.");
+if (!core || core.compatibility?.minimum !== "1.0.3" || core.compatibility?.verified !== "1.0.4") {
+  errors.push("Runyth Order 1.0.3+ requirement verified against 1.0.4 is missing.");
+}
+const expectedNaming = {
+  orderName: "Runyth Order",
+  moduleKind: "Class",
+  contentName: "Heavenly Restriction",
+  canonicalTitle: MODULE_TITLE
+};
+if (JSON.stringify(manifest.flags?.runyth) !== JSON.stringify(expectedNaming)) {
+  errors.push("Runyth Order manifest naming metadata is invalid.");
+}
 if (data.moduleId !== MODULE_ID || data.subclassId !== "heavenly-restriction") errors.push("Static data identity is invalid.");
+if (canonicalSnapshot.module?.version !== MODULE_VERSION) errors.push("Canonical content snapshot has a stale release version.");
+if (exportEnvelopeSnapshot.module?.version !== MODULE_VERSION
+  || exportEnvelopeSnapshot.content?.module?.version !== MODULE_VERSION) {
+  errors.push("Export envelope snapshot has a stale release version.");
+}
+const itemSourceVersions = new Set();
+const collectVersions = (value) => {
+  if (Array.isArray(value)) {
+    value.forEach(collectVersions);
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  if (value.moduleId === MODULE_ID && typeof value.version === "string") itemSourceVersions.add(value.version);
+  Object.values(value).forEach(collectVersions);
+};
+collectVersions(itemSourceSnapshot);
+if (itemSourceVersions.size !== 1 || !itemSourceVersions.has(MODULE_VERSION)) {
+  errors.push("Item source snapshot has stale or mixed managed-source versions.");
+}
 
 for (const referenced of [...manifest.esmodules, ...manifest.styles, ...manifest.languages.map((entry) => entry.path)]) {
   if (!fs.existsSync(path.join(ROOT, referenced))) errors.push(`Manifest reference does not exist: ${referenced}`);
@@ -68,8 +101,10 @@ const requiredDocumentation = [
   "docs/MANUAL_SMOKE_TEST.md",
   "docs/RELEASE_PROCESS.md",
   "audit/FOUNDRY_V13_AUDIT.md",
+  "audit/PERFORMANCE_AUDIT.md",
   "audit/QUALITY_GATE_REPORT.md",
   "reports/INCREMENTAL_BEST_PRACTICE_CHANGELOG.md",
+  "reports/RUNTIME_LOG_ANALYSIS.md",
   "source/SOURCE_SPECIFICATION.md"
 ];
 for (const required of requiredDocumentation) {
@@ -100,6 +135,16 @@ const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
 if (!ci.includes("- master") || ci.includes("- main")) errors.push("CI must target master and must not target main.");
 if (packageJson.scripts?.["package:release"] !== "node tools/package-release.mjs") {
   errors.push("Reproducible release packaging script is not registered.");
+}
+if (!packageJson.scripts?.check?.includes("benchmark:performance")) {
+  errors.push("The standard quality gate must include the performance benchmark.");
+}
+const mainSource = fs.readFileSync(path.join(ROOT, "scripts/main.mjs"), "utf8");
+for (const requiredProviderContract of ["coreApi:", "naming: PROVIDER_NAMING", "capabilities:"]) {
+  if (!mainSource.includes(requiredProviderContract)) errors.push(`Provider contract is missing ${requiredProviderContract}`);
+}
+if (templates.includes("{{#each actorPickerRows}}")) {
+  errors.push("The hierarchical Actor picker must not be rendered eagerly in Handlebars.");
 }
 
 fail(errors, "Validation gate failed:");

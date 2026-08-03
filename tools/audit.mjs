@@ -40,6 +40,18 @@ const content = fs.readFileSync("scripts/content.mjs", "utf8");
 if (!content.includes('"runyth-order":')) errors.push("Canonical flags.runyth-order.source namespace is missing.");
 const template = fs.readFileSync("templates/dashboard.hbs", "utf8");
 if (/language|locale/i.test(template)) errors.push("Language switching must not consume dashboard space.");
+if (template.includes("{{#each actorPickerRows}}")) errors.push("Hierarchical Actor rows are rendered eagerly.");
+const dashboard = fs.readFileSync("scripts/apps/dashboard.mjs", "utf8");
+if (!dashboard.includes("createDocumentFragment")) errors.push("Hierarchical Actor rows are not assembled off-DOM.");
+if (!dashboard.includes("forEachChunked")) errors.push("Large picker DOM work does not yield cooperatively.");
+if (!dashboard.includes("createAnimationFrameThrottle")) errors.push("Picker search is not animation-frame throttled.");
+if (/querySelectorAll\([^)]*hierarchicalActorId[^)]*\)[\s\S]*addEventListener/u.test(dashboard)) {
+  errors.push("Hierarchical Actor rows use per-entry event listeners instead of delegation.");
+}
+const service = fs.readFileSync("scripts/services/foundry-service.mjs", "utf8");
+if (!service.includes("Item.createDocuments") || !service.includes("Item.updateDocuments")) {
+  errors.push("World content import does not use batched document writes.");
+}
 
 fail(errors, "Static API and security audit failed:");
 if (!errors.length) console.log(`Static audit passed for ${runtimeFiles.length} runtime modules.`);

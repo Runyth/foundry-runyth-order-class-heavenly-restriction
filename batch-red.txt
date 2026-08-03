@@ -114,9 +114,9 @@ not ok 18 - world import is idempotent and records operations
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
-    
+
     0 !== 2
-    
+
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   expected: 2
@@ -272,31 +272,31 @@ ok 40 - resource consumption is immutable and stops at zero
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------
 # file                          | line % | branch % | funcs % | uncovered lines
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------
-# scripts                       |        |          |         | 
+# scripts                       |        |          |         |
 #  actor-selection.mjs          |  97.33 |    77.78 |   96.30 | 4 51-52 102-103 224-225
-#  constants.mjs                | 100.00 |   100.00 |  100.00 | 
-#  content.mjs                  | 100.00 |    79.17 |  100.00 | 
-#  export.mjs                   | 100.00 |    75.00 |   66.67 | 
+#  constants.mjs                | 100.00 |   100.00 |  100.00 |
+#  content.mjs                  | 100.00 |    79.17 |  100.00 |
+#  export.mjs                   | 100.00 |    75.00 |   66.67 |
 #  logger.mjs                   |  54.55 |   100.00 |    0.00 | 3-5 9-11 14 17 20-21
 #  performance.mjs              |  60.38 |    76.47 |   57.14 | 2-9 34 37-40 46-53
-#  rules.mjs                    | 100.00 |    76.00 |  100.00 | 
-#  services                     |        |          |         | 
+#  rules.mjs                    | 100.00 |    76.00 |  100.00 |
+#  services                     |        |          |         |
 #   foundry-service.mjs         |  77.82 |    78.79 |   73.21 | 69-76 162-167 170-186 189-196 199-203 303-312 344-362 372-376 387-424 533-534 552-554 557-559
 #  settings.mjs                 |  90.66 |    53.85 |   62.50 | 19-21 24-33 35-37 86
-# tests                         |        |          |         | 
-#  actor-selection.test.mjs     | 100.00 |   100.00 |  100.00 | 
-#  content.test.mjs             | 100.00 |   100.00 |  100.00 | 
-#  dashboard-contract.test.mjs  | 100.00 |   100.00 |  100.00 | 
-#  export.test.mjs              | 100.00 |   100.00 |  100.00 | 
+# tests                         |        |          |         |
+#  actor-selection.test.mjs     | 100.00 |   100.00 |  100.00 |
+#  content.test.mjs             | 100.00 |   100.00 |  100.00 |
+#  dashboard-contract.test.mjs  | 100.00 |   100.00 |  100.00 |
+#  export.test.mjs              | 100.00 |   100.00 |  100.00 |
 #  foundry-service.test.mjs     |  97.98 |    94.44 |   88.89 | 129-130 185-186
 #  foundry-workflows.test.mjs   |  94.54 |    96.49 |   91.84 | 89-90 93-99 102-103 176-180
 #  performance.test.mjs         |  99.13 |   100.00 |   94.44 | 101
-#  provider-contract.test.mjs   | 100.00 |   100.00 |  100.00 | 
-#  resources.test.mjs           | 100.00 |   100.00 |  100.00 | 
+#  provider-contract.test.mjs   | 100.00 |   100.00 |  100.00 |
+#  resources.test.mjs           | 100.00 |   100.00 |  100.00 |
 #  settings.test.mjs            |  98.86 |    95.24 |  100.00 | 76
-#  source-fidelity.test.mjs     | 100.00 |   100.00 |  100.00 | 
-#  validation.test.mjs          | 100.00 |   100.00 |  100.00 | 
+#  source-fidelity.test.mjs     | 100.00 |   100.00 |  100.00 |
+#  validation.test.mjs          | 100.00 |   100.00 |  100.00 |
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------
-# all files                     |  91.98 |    83.97 |   86.33 | 
+# all files                     |  91.98 |    83.97 |   86.33 |
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------
 # end of coverage report

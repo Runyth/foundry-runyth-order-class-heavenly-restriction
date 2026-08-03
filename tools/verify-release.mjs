@@ -19,6 +19,7 @@ else {
   }
   const main = path.join(root, manifest.esmodules[0]);
   if (!fs.existsSync(main)) errors.push("Built entry module is missing.");
+  if (!fs.existsSync(path.join(root, "scripts/performance.mjs"))) errors.push("Performance helpers are missing from the installer.");
 }
 
 fail(errors, "Release verification failed:");

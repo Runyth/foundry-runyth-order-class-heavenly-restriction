@@ -127,11 +127,11 @@ try {
   zipDirectory(path.join(ROOT, "dist"), MODULE_ID, installArchive);
 
   writeResult("source-archive-inventory.txt", verifyArchive(sourceArchive, sourceRoot, {
-    required: [".git/HEAD", "module.json", "package.json", "scripts/main.mjs", "tests/content.test.mjs"],
+    required: [".git/HEAD", "module.json", "package.json", "scripts/main.mjs", "scripts/performance.mjs", "tests/content.test.mjs", "tests/performance.test.mjs"],
     forbidden: ["dist/", "node_modules/", "release/", "test-results/"]
   }));
   writeResult("install-archive-inventory.txt", verifyArchive(installArchive, MODULE_ID, {
-    required: ["module.json", "scripts/main.mjs", "templates/dashboard.hbs", "templates/getting-started.hbs", "lang/en.json"],
+    required: ["module.json", "scripts/main.mjs", "scripts/performance.mjs", "templates/dashboard.hbs", "templates/getting-started.hbs", "lang/en.json"],
     forbidden: [".git/", "tests/", "tools/", "docs/", "audit/", "reports/", "package.json"]
   }));
   writeResult("pre-documentation-checksums.txt", [
@@ -148,6 +148,8 @@ try {
     "LICENSE",
     "initial-test-failure.txt",
     "initial-patch-test-failure.txt",
+    "initial-v1.0.2-test-failure.txt",
+    "batch-red.txt",
     "module.json",
     "package.json",
     "data",
@@ -165,14 +167,19 @@ try {
     required: [
       "CHANGELOG.md",
       "initial-patch-test-failure.txt",
+      "initial-v1.0.2-test-failure.txt",
+      "batch-red.txt",
       "module.json",
       "data/heavenly-restriction.json",
       "lang/en.json",
       "docs/INSTALLATION.md",
+      "audit/PERFORMANCE_AUDIT.md",
       "audit/QUALITY_GATE_REPORT.md",
+      "reports/RUNTIME_LOG_ANALYSIS.md",
       "reports/TEST_RESULTS.md",
       "source/CANONICAL_CONTENT_PACKAGE.json",
-      "test-results/quality-gates.txt"
+      "test-results/quality-gates.txt",
+      "test-results/performance-benchmark.txt"
     ],
     forbidden: [".git/", "scripts/", "tools/", "tests/"]
   });
