@@ -15,7 +15,7 @@ function normaliseIdentifier(value) {
 }
 
 function folderId(document) {
-  const folder = document?.folder ?? document?._source?.folder ?? null;
+  const folder = document?.folder ?? null;
   if (!folder) return null;
   return typeof folder === "string" ? folder : folder.id ?? null;
 }
