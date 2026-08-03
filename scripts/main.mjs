@@ -42,6 +42,10 @@ function openDashboard() {
     return null;
   }
   dashboard ??= new HeavenlyRestrictionDashboard();
+  if (dashboard.rendered) {
+    dashboard.bringToFront();
+    return dashboard;
+  }
   void dashboard.render({ force: true });
   return dashboard;
 }
