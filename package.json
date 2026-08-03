@@ -1,0 +1,19 @@
+{
+  "name": "runyth-order-class-heavenly-restriction",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Foundry VTT v13 complementary module for Runyth Order: Class Heavenly Restriction.",
+  "engines": {
+    "node": ">=22.13.0 <27"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage tests/*.test.mjs",
+    "validate": "node tools/validate.mjs",
+    "audit": "node tools/audit.mjs",
+    "format:check": "node tools/format-check.mjs",
+    "build": "node tools/build.mjs",
+    "verify:release": "node tools/verify-release.mjs",
+    "check": "npm run format:check && npm run test && npm run validate && npm run audit && npm run build && npm run verify:release"
+  }
+}
