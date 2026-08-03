@@ -25,6 +25,23 @@
       "Debug": {
         "Name": "Enable Debug Logging",
         "Hint": "Write additional diagnostic information to the browser console."
+      },
+      "HierarchicalActorPicker": {
+        "Name": "Enable Hierarchical Actor Picker",
+        "Hint": "Replace the default actor drop-down with a scalable, scrollable folder hierarchy. The simple drop-down remains the default."
+      },
+      "ActorNameRegex": {
+        "Name": "Actor Name Regular Expression",
+        "Hint": "When the hierarchical picker is enabled, show only character actors whose names match this case-insensitive regular expression. Leave empty to allow every name."
+      },
+      "ActorFolder": {
+        "Name": "Selectable Actor Folder",
+        "Hint": "When the hierarchical picker is enabled, restrict selectable actors to this Actor folder. Choose all folders to disable folder filtering.",
+        "All": "All Actor Folders"
+      },
+      "ActorFolderRecursive": {
+        "Name": "Include Actor Subfolders",
+        "Hint": "When a selectable Actor folder is configured, include actors in all descendant folders. Disable this to allow actors from the selected folder only."
       }
     },
     "Dashboard": {
@@ -65,7 +82,14 @@
       "PerfectParry": "Roll Perfect Parry",
       "AbsoluteRestriction": "Activate Absolute Restriction",
       "ResetWindow": "Reset Window Position and Size",
-      "NoOperations": "No operations have been recorded yet."
+      "NoOperations": "No operations have been recorded yet.",
+      "CharacterLevel": "character level",
+      "NoClass": "No class",
+      "NoSelectableActors": "No character actors match the configured picker filters.",
+      "InvalidRegex": "The actor-name regular expression is invalid and was ignored: {error}",
+      "MissingActorFolder": "The configured Actor folder no longer exists. No actors are exposed until the setting is corrected.",
+      "InterferenceAbilityHint": "Strength uses the actor’s Strength modifier; Dexterity uses the actor’s Dexterity modifier. Both use the same proficiency bonus.",
+      "GettingStarted": "Getting Started"
     },
     "Features": {
       "ArcaneInterference": "Arcane Interference",
@@ -98,6 +122,30 @@
       "FeatureLevel": "The selected actor has not unlocked this feature. Required Fighter level: {level}.",
       "GameMasterRequired": "Only a Game Master can perform this world-level operation.",
       "FeatureMissing": "The actor is missing the managed feature Item. Synchronise the actor before using this control."
+    },
+    "GettingStarted": {
+      "Title": "Getting Started: Heavenly Restriction",
+      "Close": "Close",
+      "Introduction": "Use this dashboard to import the subclass content once for the world, install the subclass on eligible Fighter actors, keep level-gated features synchronised, and operate the supported feature workflows.",
+      "RequirementsTitle": "Requirements",
+      "RequirementSystem": "The world must use Foundry VTT v13, the supported D&D 5e system, and an active compatible Runyth Order core module.",
+      "RequirementActor": "The target must be a character Actor with at least 3 levels in the Fighter class. Multiclass characters are supported; only Fighter levels determine subclass feature unlocks.",
+      "RequirementPermission": "A Game Master can manage every eligible actor. Other users can operate only actors they own, while world imports and deletion remain Game Master actions.",
+      "SetupTitle": "Initial Setup",
+      "SetupImport": "Select “Import or Update Content” once to create or update the eight managed world Items.",
+      "SetupSelect": "Select the character Actor. The selector shows the actor’s real class breakdown and total character level.",
+      "SetupAbility": "Choose Strength or Dexterity for Arcane Interference before installation.",
+      "SetupInstall": "Select “Install or Update” to add the subclass and every feature unlocked by the actor’s current Fighter level.",
+      "SetupSync": "After Fighter levels change, use “Synchronise Features” or keep automatic synchronisation enabled in module settings.",
+      "AbilityTitle": "Arcane Interference Ability Choice",
+      "AbilityFormula": "The saving throw DC is 8 + Proficiency Bonus + the modifier of the chosen ability.",
+      "StrengthExplanation": "Choose Strength to calculate the DC from the actor’s current Strength modifier. This usually suits a Strength-focused Fighter.",
+      "DexterityExplanation": "Choose Dexterity to calculate the DC from the actor’s current Dexterity modifier. This usually suits a Dexterity-focused Fighter.",
+      "AbilityChange": "The choice affects Arcane Interference only. It does not change attacks, damage, or other subclass features. Change it later by selecting the actor, choosing the other ability, and using “Install or Update” again.",
+      "UseTitle": "Using the Module",
+      "UseFeatures": "Feature Controls consume the module-managed uses and create the corresponding roll, chat reminder, or Active Effect when supported.",
+      "UseResources": "Proficiency Bonus uses refresh on a Long Rest. “Reset Long-Rest Resources” is available for correction or manual workflows.",
+      "UseArcaneVoid": "Arcane Void automatically blocks spells, Spell Scrolls, and explicitly Spellcaster-gated activities for installed actors. Contextual tabletop rulings remain with the Game Master."
     }
   }
 }

@@ -60,6 +60,7 @@ async function confirmAction(contentKey) {
 
 function selectedActor(app) {
   const actorId = app.element.querySelector("[name='actorId']")?.value;
+  app.selectedActorId = actorId ?? "";
   const actor = getActorById(actorId);
   if (!actor) throw new Error(game.i18n.localize(`${MODULE_ID}.Errors.ActorNotFound`));
   return actor;
@@ -147,6 +148,23 @@ async function resetWindowAction() {
   }));
 }
 
+async function gettingStartedAction() {
+  const content = await foundry.applications.handlebars.renderTemplate(
+    `modules/${MODULE_ID}/templates/getting-started.hbs`,
+    {}
+  );
+  new foundry.applications.api.DialogV2({
+    window: { title: game.i18n.localize(`${MODULE_ID}.GettingStarted.Title`) },
+    content,
+    buttons: [{
+      action: "close",
+      label: game.i18n.localize(`${MODULE_ID}.GettingStarted.Close`),
+      icon: "fa-solid fa-check",
+      default: true
+    }]
+  }).render({ force: true });
+}
+
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class HeavenlyRestrictionDashboard extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -174,7 +192,8 @@ export class HeavenlyRestrictionDashboard extends HandlebarsApplicationMixin(App
       arcaneInterference: arcaneInterferenceAction,
       perfectParry: perfectParryAction,
       absoluteRestriction: absoluteRestrictionAction,
-      resetWindow: resetWindowAction
+      resetWindow: resetWindowAction,
+      gettingStarted: gettingStartedAction
     }
   };
 
@@ -183,11 +202,24 @@ export class HeavenlyRestrictionDashboard extends HandlebarsApplicationMixin(App
   };
 
   async _prepareContext() {
+    const dashboard = getDashboardContext();
+    const selectedActor = dashboard.actors.find((actor) => actor.id === this.selectedActorId);
+    const selectedActorId = selectedActor?.id ?? "";
     return {
       ...(await super._prepareContext()),
       moduleId: MODULE_ID,
       version: MODULE_VERSION,
-      ...getDashboardContext()
+      ...dashboard,
+      selectedActorId,
+      selectedActorLabel: selectedActor ? `${selectedActor.name} · ${selectedActor.classSummary}` : "",
+      actors: dashboard.actors.map((actor) => ({
+        ...actor,
+        selected: actor.id === selectedActorId
+      })),
+      actorPickerRows: dashboard.actorPickerRows.map((row) => ({
+        ...row,
+        selected: row.type === "actor" && row.id === selectedActorId
+      }))
     };
   }
 
@@ -200,7 +232,11 @@ export class HeavenlyRestrictionDashboard extends HandlebarsApplicationMixin(App
   async _onRender(context, options) {
     await super._onRender(context, options);
     const search = this.element.querySelector("[name='actorSearch']");
+    const pickerSearch = this.element.querySelector("[name='actorPickerSearch']");
     const select = this.element.querySelector("[name='actorId']");
+    const picker = this.element.querySelector(".rohr-hierarchical-picker");
+    const pickerLabel = this.element.querySelector("[data-selected-actor-label]");
+
     search?.addEventListener("input", () => {
       const query = search.value.trim().toLocaleLowerCase(game.i18n.lang);
       for (const option of select.options) {
@@ -208,10 +244,35 @@ export class HeavenlyRestrictionDashboard extends HandlebarsApplicationMixin(App
           && query.length > 0
           && !option.text.toLocaleLowerCase(game.i18n.lang).includes(query);
       }
-      if (select.selectedOptions[0]?.hidden) select.value = "";
+      if (select.selectedOptions[0]?.hidden) {
+        select.value = "";
+        this.selectedActorId = "";
+      }
       updateActorControls(this);
     });
-    select?.addEventListener("change", () => updateActorControls(this));
+
+    pickerSearch?.addEventListener("input", () => {
+      const query = pickerSearch.value.trim().toLocaleLowerCase(game.i18n.lang);
+      for (const row of this.element.querySelectorAll("[data-actor-search]")) {
+        row.hidden = query.length > 0
+          && !row.dataset.actorSearch.toLocaleLowerCase(game.i18n.lang).includes(query);
+      }
+    });
+
+    for (const radio of this.element.querySelectorAll("[name='hierarchicalActorId']")) {
+      radio.addEventListener("change", () => {
+        select.value = radio.value;
+        this.selectedActorId = radio.value;
+        if (pickerLabel) pickerLabel.textContent = radio.dataset.actorLabel;
+        if (picker) picker.open = false;
+        updateActorControls(this);
+      });
+    }
+
+    select?.addEventListener("change", () => {
+      this.selectedActorId = select.value;
+      updateActorControls(this);
+    });
     updateActorControls(this);
   }
 

@@ -2,7 +2,11 @@ import { CORE_MODULE_ID, MODULE_ID, MODULE_TITLE, MODULE_VERSION, SETTING_KEYS }
 import { CONTENT_PACKAGE } from "./content.mjs";
 import { HeavenlyRestrictionDashboard } from "./apps/dashboard.mjs";
 import { logger } from "./logger.mjs";
-import { registerSettings } from "./settings.mjs";
+import {
+  configureActorPickerSettingsUi,
+  refreshActorFolderChoices,
+  registerSettings
+} from "./settings.mjs";
 import {
   activateAbsoluteRestriction,
   createWorldExport,
@@ -72,6 +76,7 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  refreshActorFolderChoices();
   exposeApi();
   registerCoreProvider();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
@@ -100,3 +105,13 @@ Hooks.on("updateItem", (item) => {
     void syncActorFeatures(actor).catch((error) => logger.error(error));
   }, 250));
 });
+
+Hooks.on("renderSettingsConfig", (app, element) => {
+  configureActorPickerSettingsUi(app, element);
+});
+
+for (const hook of ["createFolder", "updateFolder", "deleteFolder"]) {
+  Hooks.on(hook, (folder) => {
+    if (folder?.type === "Actor") refreshActorFolderChoices();
+  });
+}

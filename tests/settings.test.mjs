@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { MODULE_ID, SETTING_KEYS } from "../scripts/constants.mjs";
-import { registerSettings } from "../scripts/settings.mjs";
+import { configureActorPickerSettingsUi, registerSettings } from "../scripts/settings.mjs";
 
 test("actor picker settings are opt-in and expose dependent filters", () => {
   const registered = new Map();
@@ -30,4 +30,59 @@ test("actor picker settings are opt-in and expose dependent filters", () => {
     Object.keys(registered.get(`${MODULE_ID}.${SETTING_KEYS.actorFolderId}`).choices),
     ["", "party", "familiars"]
   );
+});
+
+test("dependent actor picker settings are disabled until the opt-in checkbox is enabled", () => {
+  const listeners = new Map();
+  const toggle = {
+    checked: false,
+    addEventListener(name, listener) {
+      listeners.set(name, listener);
+    }
+  };
+  const groups = [];
+  const inputs = new Map();
+  for (const key of [
+    SETTING_KEYS.actorNameRegex,
+    SETTING_KEYS.actorFolderId,
+    SETTING_KEYS.actorFolderRecursive
+  ]) {
+    const group = {
+      disabledClass: false,
+      ariaDisabled: null,
+      classList: {
+        toggle(name, value) {
+          assert.equal(name, "rohr-setting-disabled");
+          group.disabledClass = value;
+        }
+      },
+      setAttribute(name, value) {
+        assert.equal(name, "aria-disabled");
+        group.ariaDisabled = value;
+      }
+    };
+    groups.push(group);
+    inputs.set(key, {
+      disabled: false,
+      closest() {
+        return group;
+      }
+    });
+  }
+  const root = {
+    querySelector(selector) {
+      if (selector.includes(SETTING_KEYS.hierarchicalActorPicker)) return toggle;
+      for (const [key, input] of inputs) if (selector.includes(key)) return input;
+      return null;
+    }
+  };
+
+  configureActorPickerSettingsUi({}, root);
+  assert.equal([...inputs.values()].every((input) => input.disabled), true);
+  assert.equal(groups.every((group) => group.disabledClass && group.ariaDisabled === "true"), true);
+
+  toggle.checked = true;
+  listeners.get("change")();
+  assert.equal([...inputs.values()].every((input) => !input.disabled), true);
+  assert.equal(groups.every((group) => !group.disabledClass && group.ariaDisabled === "false"), true);
 });

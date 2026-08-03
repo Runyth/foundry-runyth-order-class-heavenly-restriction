@@ -162,3 +162,132 @@
     gap: 0.15rem;
   }
 }
+
+.rohr-actor-picker-field {
+  grid-column: span 2;
+}
+
+.rohr-hierarchical-picker {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--rohr-border);
+  border-radius: 0.35rem;
+  background: var(--color-bg-option, #20242b);
+  font-weight: 400;
+}
+
+.rohr-hierarchical-picker > summary {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.6rem;
+  overflow: hidden;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rohr-picker-menu {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-top: 1px solid var(--rohr-border);
+}
+
+.rohr-picker-menu > input {
+  width: 100%;
+  min-height: 2.25rem;
+}
+
+.rohr-picker-tree {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--rohr-border);
+  border-radius: 0.3rem;
+}
+
+.rohr-picker-folder,
+.rohr-picker-actor {
+  padding-inline-start: calc(0.55rem + (var(--rohr-depth) * 1.15rem));
+}
+
+.rohr-picker-folder {
+  padding-top: 0.45rem;
+  padding-bottom: 0.35rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.rohr-picker-actor {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-top: 0.45rem;
+  padding-right: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--rohr-border) 55%, transparent);
+  cursor: pointer;
+}
+
+.rohr-picker-actor:hover,
+.rohr-picker-actor:focus-within {
+  background: color-mix(in srgb, var(--color-warm-2, #cf9f48) 12%, transparent);
+}
+
+.rohr-picker-actor > span {
+  display: grid;
+  min-width: 0;
+}
+
+.rohr-picker-actor small {
+  overflow-wrap: anywhere;
+  opacity: 0.8;
+}
+
+.rohr-picker-empty,
+.rohr-picker-warning {
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.rohr-hidden-select {
+  display: none;
+}
+
+.rohr-actor-grid .hint {
+  font-weight: 400;
+  line-height: 1.35;
+  opacity: 0.8;
+}
+
+.rohr-footer {
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.rohr-getting-started {
+  display: grid;
+  gap: 0.65rem;
+  max-height: 65vh;
+  overflow: auto;
+}
+
+.rohr-getting-started h2,
+.rohr-getting-started p,
+.rohr-getting-started ul,
+.rohr-getting-started ol,
+.rohr-getting-started dl {
+  margin: 0;
+}
+
+.rohr-getting-started dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: 0.4rem 0.75rem;
+}
+
+.rohr-getting-started dt {
+  font-weight: 700;
+}
+
+.rohr-setting-disabled {
+  opacity: 0.55;
+}

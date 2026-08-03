@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   getActorProficiency,
+  getDashboardContext,
   getFighterLevel,
   isBlockedArcaneUse,
   shouldSynchroniseActorFromItem
@@ -82,4 +83,57 @@ test("actor auto-synchronisation reacts only to the Fighter class or managed sub
     system: { identifier: "champion" },
     flags: {}
   }), false);
+});
+
+test("dashboard context reports actual class profiles and honours hierarchical filters", () => {
+  const folder = { id: "party", name: "Party", type: "Actor", folder: null };
+  const settings = new Map([
+    ["hierarchicalActorPicker", true],
+    ["actorFolderId", "party"],
+    ["actorFolderRecursive", false],
+    ["actorNameRegex", "Fighter"],
+    ["operationLog", []]
+  ]);
+  const makeActor = ({ id, name, identifier, level, actorFolder = folder }) => ({
+    id,
+    name,
+    type: "character",
+    isOwner: true,
+    folder: actorFolder,
+    items: [{ type: "class", name: identifier, identifier: identifier.toLowerCase(), system: { levels: level } }],
+    system: { details: { level } },
+    getFlag() {
+      return undefined;
+    }
+  });
+  globalThis.game = {
+    version: "13.350",
+    system: { version: "5.3.3" },
+    user: { isGM: true },
+    actors: [
+      makeActor({ id: "fighter", name: "Fighter Hero", identifier: "Fighter", level: 8 }),
+      makeActor({ id: "wizard", name: "Wizard Hero", identifier: "Wizard", level: 8 })
+    ],
+    folders: [folder],
+    items: [],
+    modules: new Map([["runyth-order", { active: true }]]),
+    settings: {
+      get(namespace, key) {
+        return settings.get(key);
+      }
+    },
+    i18n: {
+      lang: "en",
+      format(key, data = {}) {
+        return `${key}:${JSON.stringify(data)}`;
+      }
+    }
+  };
+
+  const context = getDashboardContext();
+  assert.equal(context.hierarchicalActorPicker, true);
+  assert.deepEqual(context.actors.map((actor) => actor.id), ["fighter"]);
+  assert.equal(context.actors[0].fighterLevel, 8);
+  assert.equal(context.actors[0].classSummary, "Fighter 8");
+  assert.equal(context.actorPickerRows.some((row) => row.isFolder && row.id === "party"), true);
 });

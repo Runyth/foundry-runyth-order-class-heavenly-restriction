@@ -35,21 +35,57 @@
 
   <section class="rohr-panel">
     <h2><i class="fa-solid fa-user-shield"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Actors"}}</h2>
+    {{#if actorFilterWarning}}
+      <p class="notification warning rohr-picker-warning">{{actorFilterWarning}}</p>
+    {{/if}}
     <div class="rohr-actor-grid">
-      <label>{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorSearch"}}<input name="actorSearch" type="search" autocomplete="off"></label>
-      <label>{{localize "runyth-order-class-heavenly-restriction.Dashboard.Actor"}}
-        <select name="actorId">
+      {{#if hierarchicalActorPicker}}
+        <label class="rohr-actor-picker-field">{{localize "runyth-order-class-heavenly-restriction.Dashboard.Actor"}}
+          <details class="rohr-hierarchical-picker">
+            <summary><i class="fa-solid fa-sitemap"></i> <span data-selected-actor-label>{{#if selectedActorId}}{{selectedActorLabel}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorPlaceholder"}}{{/if}}</span></summary>
+            <div class="rohr-picker-menu">
+              <input name="actorPickerSearch" type="search" autocomplete="off" placeholder="{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorSearch"}}">
+              <div class="rohr-picker-tree" role="listbox" aria-label="{{localize "runyth-order-class-heavenly-restriction.Dashboard.Actor"}}">
+                {{#each actorPickerRows}}
+                  {{#if isFolder}}
+                    <div class="rohr-picker-folder" style="--rohr-depth: {{depth}}"><i class="fa-solid fa-folder"></i> {{name}}</div>
+                  {{else}}
+                    <label class="rohr-picker-actor" style="--rohr-depth: {{depth}}" data-actor-search="{{name}} {{classSummary}}">
+                      <input type="radio" name="hierarchicalActorId" value="{{id}}" data-actor-label="{{name}} · {{classSummary}}" {{#if selected}}checked{{/if}}>
+                      <span><strong>{{name}}</strong><small>{{classSummary}} · {{localize "runyth-order-class-heavenly-restriction.Dashboard.CharacterLevel"}} {{totalLevel}} · {{#if installed}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Installed"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.NotInstalled"}}{{/if}}</small></span>
+                    </label>
+                  {{/if}}
+                {{/each}}
+                {{#unless actors.length}}
+                  <p class="rohr-picker-empty">{{localize "runyth-order-class-heavenly-restriction.Dashboard.NoSelectableActors"}}</p>
+                {{/unless}}
+              </div>
+            </div>
+          </details>
+        </label>
+        <select name="actorId" class="rohr-hidden-select" aria-hidden="true" tabindex="-1">
           <option value="">{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorPlaceholder"}}</option>
           {{#each actors}}
-            <option value="{{id}}" data-level="{{fighterLevel}}" data-installed="{{installed}}" data-ability="{{interferenceAbility}}">{{name}} · {{localize "runyth-order-class-heavenly-restriction.Dashboard.FighterLevel"}} {{fighterLevel}} · {{#if installed}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Installed"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.NotInstalled"}}{{/if}}</option>
+            <option value="{{id}}" data-level="{{fighterLevel}}" data-installed="{{installed}}" data-ability="{{interferenceAbility}}" {{#if selected}}selected{{/if}}>{{name}} · {{classSummary}}</option>
           {{/each}}
         </select>
-      </label>
+      {{else}}
+        <label>{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorSearch"}}<input name="actorSearch" type="search" autocomplete="off"></label>
+        <label>{{localize "runyth-order-class-heavenly-restriction.Dashboard.Actor"}}
+          <select name="actorId">
+            <option value="">{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorPlaceholder"}}</option>
+            {{#each actors}}
+              <option value="{{id}}" data-level="{{fighterLevel}}" data-installed="{{installed}}" data-ability="{{interferenceAbility}}" {{#if selected}}selected{{/if}}>{{name}} · {{classSummary}} · {{localize "runyth-order-class-heavenly-restriction.Dashboard.CharacterLevel"}} {{totalLevel}} · {{#if installed}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Installed"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.NotInstalled"}}{{/if}}</option>
+            {{/each}}
+          </select>
+        </label>
+      {{/if}}
       <label>{{localize "runyth-order-class-heavenly-restriction.Dashboard.InterferenceAbility"}}
         <select name="interferenceAbility">
           <option value="str">{{localize "runyth-order-class-heavenly-restriction.Dashboard.Strength"}}</option>
           <option value="dex">{{localize "runyth-order-class-heavenly-restriction.Dashboard.Dexterity"}}</option>
         </select>
+        <small class="hint">{{localize "runyth-order-class-heavenly-restriction.Dashboard.InterferenceAbilityHint"}}</small>
       </label>
     </div>
     <div class="rohr-actions">
@@ -83,6 +119,7 @@
   </section>
 
   <footer class="rohr-footer">
+    <button type="button" data-action="gettingStarted"><i class="fa-solid fa-circle-question"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.GettingStarted"}}</button>
     <button type="button" data-action="resetWindow"><i class="fa-solid fa-window-restore"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.ResetWindow"}}</button>
   </footer>
 </div>

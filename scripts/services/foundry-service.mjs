@@ -21,6 +21,12 @@ import {
   synchroniseResourceState
 } from "../rules.mjs";
 import { logger } from "../logger.mjs";
+import {
+  buildActorPickerRows,
+  filterActorsForPicker,
+  getActorClassProfile,
+  getClassIdentifier
+} from "../actor-selection.mjs";
 
 function localize(key, data = {}) {
   return game.i18n.format(`${MODULE_ID}.${key}`, data);
@@ -47,8 +53,7 @@ function isModuleDocument(document) {
 }
 
 export function shouldSynchroniseActorFromItem(item) {
-  const identifier = item?.system?.identifier;
-  if (item?.type === "class") return identifier === "fighter";
+  if (item?.type === "class") return getClassIdentifier(item) === "fighter";
   if (item?.type !== "subclass") return false;
   return isModuleDocument(item) && sourceContentId(item) === CONTENT_PACKAGE.subclass.id;
 }
@@ -78,12 +83,7 @@ async function appendOperation(action, details = {}) {
 }
 
 export function getFighterLevel(actor) {
-  const fighter = actor?.items?.find((item) => {
-    if (item.type !== "class") return false;
-    const identifier = item.system?.identifier ?? item.name?.toLowerCase();
-    return identifier === "fighter";
-  });
-  return Number(fighter?.system?.levels ?? fighter?.system?.level ?? 0);
+  return getActorClassProfile(actor).fighterLevel;
 }
 
 export function getActorProficiency(actor) {
@@ -415,20 +415,65 @@ export async function activateAbsoluteRestriction(actor) {
   );
 }
 
+function actorDashboardData(actor) {
+  const profile = getActorClassProfile(actor);
+  return {
+    id: actor.id,
+    name: actor.name,
+    ...profile,
+    classSummary: profile.classSummary || localize("Dashboard.NoClass"),
+    installed: isActorInstalled(actor),
+    interferenceAbility: actor.getFlag(MODULE_ID, "interferenceAbility") ?? "str"
+  };
+}
+
 export function getDashboardContext() {
-  const actors = game.actors
-    .filter((actor) => actor.type === "character" && (actor.isOwner || game.user.isGM))
-    .map((actor) => ({
-      id: actor.id,
-      name: actor.name,
-      fighterLevel: getFighterLevel(actor),
-      installed: isActorInstalled(actor),
-      interferenceAbility: actor.getFlag(MODULE_ID, "interferenceAbility") ?? "str"
-    }))
+  const availableActors = game.actors
+    .filter((actor) => actor.type === "character" && (actor.isOwner || game.user.isGM));
+  const hierarchicalActorPicker = game.settings.get(
+    MODULE_ID,
+    SETTING_KEYS.hierarchicalActorPicker
+  ) === true;
+  const actorFolderId = hierarchicalActorPicker
+    ? String(game.settings.get(MODULE_ID, SETTING_KEYS.actorFolderId) ?? "")
+    : "";
+  const actorFolderRecursive = game.settings.get(
+    MODULE_ID,
+    SETTING_KEYS.actorFolderRecursive
+  ) !== false;
+  const actorNameRegex = hierarchicalActorPicker
+    ? String(game.settings.get(MODULE_ID, SETTING_KEYS.actorNameRegex) ?? "")
+    : "";
+  const filtered = hierarchicalActorPicker
+    ? filterActorsForPicker(availableActors, game.folders, {
+        folderId: actorFolderId,
+        recursive: actorFolderRecursive,
+        nameRegex: actorNameRegex,
+        locale: game.i18n.lang
+      })
+    : { actors: availableActors, folderMissing: false, regexError: null };
+  const actors = filtered.actors
+    .map(actorDashboardData)
     .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
+  const actorDataById = new Map(actors.map((actor) => [actor.id, actor]));
+  const actorPickerRows = hierarchicalActorPicker
+    ? buildActorPickerRows(filtered.actors, game.folders, {
+        rootFolderId: actorFolderId,
+        locale: game.i18n.lang
+      }).map((row) => row.type === "actor"
+        ? { ...row, ...actorDataById.get(row.id), isActor: true }
+        : { ...row, isFolder: true })
+    : [];
   const managed = getManagedWorldItems();
   return {
     actors,
+    actorPickerRows,
+    hierarchicalActorPicker,
+    actorFilterWarning: filtered.regexError
+      ? localize("Dashboard.InvalidRegex", { error: filtered.regexError })
+      : filtered.folderMissing
+        ? localize("Dashboard.MissingActorFolder")
+        : null,
     importedCount: managed.length,
     expectedCount: 8,
     worldContentComplete: managed.length === 8,
