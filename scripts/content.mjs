@@ -172,7 +172,7 @@ export function createFeatureSource(featureData) {
 function createAdvancement(features, itemUuidByContentId) {
   const levels = [...new Set(features.map((entry) => entry.level))].sort((a, b) => a - b);
   return levels.map((level) => ({
-    _id: `hrgrantlevel${String(level).padStart(2, "0")}`,
+    _id: `hrgrantlevel${String(level).padStart(2, "0")}xx`,
     type: "ItemGrant",
     configuration: {
       items: features

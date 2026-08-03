@@ -33,4 +33,5 @@ test("world sources resolve subclass advancement grants", () => {
   assert.equal(subclass.type, "subclass");
   assert.equal(subclass.system.classIdentifier, "fighter");
   assert.equal(subclass.system.advancement.length, 5);
+  assert.ok(subclass.system.advancement.every((entry) => entry._id.length === 16));
 });

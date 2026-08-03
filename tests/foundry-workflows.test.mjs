@@ -1,0 +1,187 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  importWorldContent,
+  installOnActor,
+  syncActorFeatures,
+  uninstallFromActor
+} from "../scripts/services/foundry-service.mjs";
+
+const MODULE_ID = "runyth-order-class-heavenly-restriction";
+
+function getPath(object, path) {
+  return path.split(".").reduce((value, key) => value?.[key], object);
+}
+
+function setPath(object, path, value) {
+  const parts = path.split(".");
+  let cursor = object;
+  for (const part of parts.slice(0, -1)) cursor = cursor[part] ??= {};
+  cursor[parts.at(-1)] = value;
+}
+
+function mockDocument(source, id) {
+  const document = {
+    ...structuredClone(source),
+    id,
+    uuid: `Item.${id}`,
+    getFlag(namespace, key) {
+      return getPath(this.flags?.[namespace] ?? {}, key);
+    },
+    async update(changes) {
+      Object.assign(this, structuredClone(changes));
+      return this;
+    }
+  };
+  return document;
+}
+
+function configureFoundryWorld() {
+  const settings = new Map([
+    [`${MODULE_ID}.contentFolderName`, "Runyth Order: Heavenly Restriction"],
+    [`${MODULE_ID}.operationLog`, []]
+  ]);
+  globalThis.game = {
+    version: "13.347",
+    system: { id: "dnd5e", version: "5.3.0" },
+    user: { id: "gm", name: "GM", isGM: true },
+    items: [],
+    folders: [],
+    actors: [],
+    settings: {
+      get(namespace, key) {
+        return settings.get(`${namespace}.${key}`);
+      },
+      async set(namespace, key, value) {
+        settings.set(`${namespace}.${key}`, structuredClone(value));
+        return value;
+      }
+    },
+    i18n: {
+      lang: "en",
+      format(key, data) {
+        return `${key}:${JSON.stringify(data)}`;
+      }
+    }
+  };
+  let sequence = 0;
+  globalThis.foundry = {
+    documents: {
+      Folder: {
+        async create(source) {
+          const folder = { ...source, id: `folder${++sequence}`, folder: null };
+          game.folders.push(folder);
+          return folder;
+        }
+      },
+      Item: {
+        async create(source) {
+          const document = mockDocument(source, `item${++sequence}`);
+          game.items.push(document);
+          return document;
+        },
+        async deleteDocuments(ids) {
+          game.items = game.items.filter((item) => !ids.includes(item.id));
+        }
+      }
+    }
+  };
+  return settings;
+}
+
+function createActor(level = 10) {
+  const flags = {};
+  let sequence = 0;
+  const actor = {
+    id: "actor1",
+    name: "Restricted Fighter",
+    type: "character",
+    isOwner: true,
+    system: {
+      attributes: { prof: 4 },
+      abilities: { str: { mod: 5 }, dex: { mod: 3 } }
+    },
+    items: [
+      mockDocument({
+        name: "Fighter",
+        type: "class",
+        system: { identifier: "fighter", levels: level },
+        flags: {}
+      }, "fighterClass")
+    ],
+    effects: [],
+    getFlag(namespace, key) {
+      return getPath(flags[namespace] ?? {}, key);
+    },
+    async setFlag(namespace, key, value) {
+      flags[namespace] ??= {};
+      setPath(flags[namespace], key, structuredClone(value));
+      return value;
+    },
+    async update(changes) {
+      for (const [path, value] of Object.entries(changes)) {
+        const deleteMatch = path.match(/^flags\.-=(.+)$/);
+        if (deleteMatch) delete flags[deleteMatch[1]];
+        else if (path.startsWith("flags.")) setPath(flags, path.slice(6), structuredClone(value));
+      }
+      return this;
+    },
+    async createEmbeddedDocuments(type, sources) {
+      assert.equal(type, "Item");
+      const created = sources.map((source) => {
+        const document = mockDocument(source, `embedded${++sequence}`);
+        document.parent = actor;
+        actor.items.push(document);
+        return document;
+      });
+      return created;
+    },
+    async deleteEmbeddedDocuments(type, ids) {
+      if (type === "Item") actor.items = actor.items.filter((item) => !ids.includes(item.id));
+      if (type === "ActiveEffect") actor.effects = actor.effects.filter((effect) => !ids.includes(effect.id));
+      return ids;
+    }
+  };
+  return actor;
+}
+
+test("world import is idempotent and records operations", async () => {
+  const settings = configureFoundryWorld();
+  const first = await importWorldContent();
+  assert.deepEqual({ created: first.created, updated: first.updated }, { created: 8, updated: 0 });
+  assert.equal(game.items.length, 8);
+  assert.equal(game.folders.length, 1);
+
+  const second = await importWorldContent();
+  assert.deepEqual({ created: second.created, updated: second.updated }, { created: 0, updated: 8 });
+  assert.equal(game.items.length, 8);
+  assert.equal(game.folders.length, 1);
+  assert.equal(settings.get(`${MODULE_ID}.operationLog`).length, 2);
+});
+
+test("actor installation, level synchronisation, and uninstall are repeatable", async () => {
+  configureFoundryWorld();
+  const actor = createActor(10);
+  game.actors.push(actor);
+
+  const installed = await installOnActor(actor, "dex");
+  assert.equal(installed.created, 6);
+  assert.equal(actor.getFlag(MODULE_ID, "installed"), true);
+  assert.equal(actor.getFlag(MODULE_ID, "interferenceAbility"), "dex");
+  assert.equal(actor.items.filter((item) => item.flags?.[MODULE_ID]).length, 6);
+
+  const repeated = await installOnActor(actor, "dex");
+  assert.equal(repeated.created, 0);
+  assert.equal(actor.items.filter((item) => item.flags?.[MODULE_ID]).length, 6);
+
+  actor.items.find((item) => item.type === "class").system.levels = 15;
+  const synced = await syncActorFeatures(actor);
+  assert.deepEqual(synced, { created: 1, deleted: 0 });
+  assert.equal(actor.items.filter((item) => item.flags?.[MODULE_ID]).length, 7);
+
+  const removed = await uninstallFromActor(actor);
+  assert.equal(removed.deletedItems, 7);
+  assert.equal(actor.getFlag(MODULE_ID, "installed"), undefined);
+  assert.equal(actor.items.filter((item) => item.flags?.[MODULE_ID]).length, 0);
+});

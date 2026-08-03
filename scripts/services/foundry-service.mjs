@@ -239,7 +239,7 @@ export async function syncActorFeatures(actor) {
   if (deleteIds.length) await actor.deleteEmbeddedDocuments("Item", deleteIds);
 
   const proficiency = getActorProficiency(actor);
-  const resources = actor.getFlag(MODULE_ID, "resources") ?? createResourceState(proficiency);
+  const resources = structuredClone(actor.getFlag(MODULE_ID, "resources") ?? createResourceState(proficiency));
   for (const key of ["arcaneInterference", "perfectParry"]) {
     resources[key].max = proficiency;
     resources[key].value = Math.min(resources[key].value, proficiency);
