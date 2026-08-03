@@ -3,7 +3,7 @@
   "module": {
     "id": "runyth-order-class-heavenly-restriction",
     "title": "Runyth Order: Class Heavenly Restriction",
-    "version": "1.0.1"
+    "version": "1.0.2"
   },
   "subclass": {
     "id": "heavenly-restriction",
@@ -62,7 +62,7 @@
                 "source": {
                   "moduleId": "runyth-order-class-heavenly-restriction",
                   "providerId": "runyth-order-class-heavenly-restriction",
-                  "version": "1.0.1",
+                  "version": "1.0.2",
                   "schemaVersion": 1,
                   "contentId": "superhuman-physique-effect"
                 }
@@ -138,7 +138,7 @@
                 "source": {
                   "moduleId": "runyth-order-class-heavenly-restriction",
                   "providerId": "runyth-order-class-heavenly-restriction",
-                  "version": "1.0.1",
+                  "version": "1.0.2",
                   "schemaVersion": 1,
                   "contentId": "heavenly-awareness-effect"
                 }
