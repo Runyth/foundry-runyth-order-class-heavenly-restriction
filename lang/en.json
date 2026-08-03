@@ -95,7 +95,9 @@
       "NoUses": "No uses of this feature remain.",
       "ImportFile": "Select a JSON export file first.",
       "SubclassNotInstalled": "Install Heavenly Restriction on the selected actor first.",
-      "FeatureLevel": "The selected actor has not unlocked this feature. Required Fighter level: {level}."
+      "FeatureLevel": "The selected actor has not unlocked this feature. Required Fighter level: {level}.",
+      "GameMasterRequired": "Only a Game Master can perform this world-level operation.",
+      "FeatureMissing": "The actor is missing the managed feature Item. Synchronise the actor before using this control."
     }
   }
 }

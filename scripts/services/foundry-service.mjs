@@ -26,6 +26,15 @@ function localize(key, data = {}) {
   return game.i18n.format(`${MODULE_ID}.${key}`, data);
 }
 
+export function assertGameMaster() {
+  if (!game.user?.isGM) throw new Error(localize("Errors.GameMasterRequired"));
+}
+
+function assertActorControl(actor) {
+  if (!actor) throw new Error(localize("Errors.ActorNotFound"));
+  if (!actor.isOwner && !game.user?.isGM) throw new Error(localize("Errors.ActorPermission"));
+}
+
 function sourceContentId(document) {
   return document.getFlag(MODULE_ID, "contentId") ?? document.flags?.[MODULE_ID]?.contentId ?? null;
 }
@@ -100,6 +109,7 @@ async function upsertItem(source, existing, folderId) {
 }
 
 export async function importWorldContent(contentPackage = CONTENT_PACKAGE) {
+  assertGameMaster();
   const validation = validateContentPackage(contentPackage);
   if (!validation.valid) throw new Error(validation.errors.join(" "));
 
@@ -130,6 +140,7 @@ export async function importWorldContent(contentPackage = CONTENT_PACKAGE) {
 }
 
 export async function deleteWorldContent() {
+  assertGameMaster();
   const items = getManagedWorldItems();
   if (items.length) await foundry.documents.Item.deleteDocuments(items.map((item) => item.id));
   await appendOperation("deleteWorldContent", { deleted: items.length });
@@ -137,6 +148,7 @@ export async function deleteWorldContent() {
 }
 
 export function createWorldExport() {
+  assertGameMaster();
   const envelope = createExportEnvelope(CONTENT_PACKAGE, {
     foundryVersion: game.version,
     systemVersion: game.system.version
@@ -165,6 +177,7 @@ export function downloadJson(data, filename) {
 }
 
 export async function importExportEnvelope(envelope) {
+  assertGameMaster();
   const result = validateExportEnvelope(envelope);
   if (!result.valid) throw new Error(result.errors.join(" "));
   return importWorldContent(envelope.content);
@@ -184,8 +197,7 @@ async function setActorInstallationFlags(actor, ability, resources) {
 }
 
 export async function installOnActor(actor, ability = "str") {
-  if (!actor) throw new Error(localize("Errors.ActorNotFound"));
-  if (!actor.isOwner && !game.user.isGM) throw new Error(localize("Errors.ActorPermission"));
+  assertActorControl(actor);
   const level = getFighterLevel(actor);
   if (level < 3) throw new Error(localize("Errors.FighterLevel", { level }));
   if (!["str", "dex"].includes(ability)) throw new Error(localize("Errors.Ability"));
@@ -216,6 +228,7 @@ export async function installOnActor(actor, ability = "str") {
 }
 
 export async function syncActorFeatures(actor) {
+  assertActorControl(actor);
   if (!isActorInstalled(actor)) return { created: 0, deleted: 0 };
   const level = getFighterLevel(actor);
   const unlockedIds = new Set(getUnlockedFeatureIds(level));
@@ -250,7 +263,7 @@ export async function syncActorFeatures(actor) {
 }
 
 export async function uninstallFromActor(actor) {
-  if (!actor) throw new Error(localize("Errors.ActorNotFound"));
+  assertActorControl(actor);
   const items = managedEmbeddedItems(actor);
   if (items.length) await actor.deleteEmbeddedDocuments("Item", items.map((item) => item.id));
   const effects = actor.effects.filter((effect) => effect.getFlag(MODULE_ID, "absoluteRestriction") === true);
@@ -261,6 +274,7 @@ export async function uninstallFromActor(actor) {
 }
 
 export async function resetActorResources(actor) {
+  assertActorControl(actor);
   if (!isActorInstalled(actor)) return false;
   await actor.setFlag(
     MODULE_ID,
@@ -277,9 +291,12 @@ function assertFeatureUnlocked(actor, featureId) {
   if (!minimumLevel || level < minimumLevel) {
     throw new Error(localize("Errors.FeatureLevel", { level: minimumLevel ?? 0 }));
   }
+  const installed = managedEmbeddedItems(actor).some((item) => sourceContentId(item) === featureId);
+  if (!installed) throw new Error(localize("Errors.FeatureMissing"));
 }
 
 async function consumeActorResource(actor, key, featureId) {
+  assertActorControl(actor);
   if (!isActorInstalled(actor)) throw new Error(localize("Errors.SubclassNotInstalled"));
   assertFeatureUnlocked(actor, featureId);
   const state = actor.getFlag(MODULE_ID, "resources")
