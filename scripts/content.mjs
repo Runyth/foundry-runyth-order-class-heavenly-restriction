@@ -153,20 +153,16 @@ export function createFeatureSource(featureData) {
       source: { ...SOURCE },
       identifier: featureData.id,
       type: { value: "class", subtype: "" },
-      prerequisites: { level: featureData.level },
+      prerequisites: { level: featureData.level, repeatable: false },
       properties: [],
       requirements: `Fighter ${featureData.level} (Heavenly Restriction)`,
-      activation: {
-        type: featureData.activation,
-        cost: featureData.activation ? 1 : null,
-        condition: ""
-      },
       uses: {
         spent: 0,
         max: featureData.uses ?? "",
         recovery: featureData.uses ? [{ period: "lr", type: "recoverAll" }] : []
       },
-      activities: {}
+      activities: {},
+      enchant: {}
     },
     effects: structuredClone(featureData.effects),
     flags: commonFlags(featureData.id, featureData.level)

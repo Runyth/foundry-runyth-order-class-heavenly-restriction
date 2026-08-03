@@ -108,7 +108,12 @@ async function absoluteRestrictionAction() {
 
 async function resetWindowAction() {
   await game.settings.set(MODULE_ID, SETTING_KEYS.dashboardState, {});
-  this.setPosition({ width: 900, height: 720, left: null, top: null });
+  this.setPosition({
+    width: 900,
+    height: 720,
+    left: Math.max(0, Math.round((window.innerWidth - 900) / 2)),
+    top: Math.max(0, Math.round((window.innerHeight - 720) / 2))
+  });
 }
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;

@@ -85,7 +85,7 @@ async function ensureContentFolder() {
   const configured = game.settings.get(MODULE_ID, SETTING_KEYS.contentFolderName)?.trim();
   const name = configured || CONTENT_FOLDER_DEFAULT;
   const existing = game.folders.find((folder) => folder.type === "Item" && folder.name === name && !folder.folder);
-  return existing ?? Folder.create({ name, type: "Item", sorting: "a" });
+  return existing ?? foundry.documents.Folder.create({ name, type: "Item", sorting: "a" });
 }
 
 async function upsertItem(source, existing, folderId) {
@@ -94,7 +94,7 @@ async function upsertItem(source, existing, folderId) {
     await existing.update(prepared, { diff: false, recursive: false });
     return { document: existing, created: false };
   }
-  const document = await Item.create(prepared);
+  const document = await foundry.documents.Item.create(prepared);
   return { document, created: true };
 }
 
@@ -130,7 +130,7 @@ export async function importWorldContent(contentPackage = CONTENT_PACKAGE) {
 
 export async function deleteWorldContent() {
   const items = getManagedWorldItems();
-  if (items.length) await Item.deleteDocuments(items.map((item) => item.id));
+  if (items.length) await foundry.documents.Item.deleteDocuments(items.map((item) => item.id));
   await appendOperation("deleteWorldContent", { deleted: items.length });
   return { deleted: items.length };
 }
@@ -281,8 +281,8 @@ export async function useArcaneInterference(actor) {
   const proficiency = getActorProficiency(actor);
   const dc = computeArcaneInterferenceDc(proficiency, modifier);
   const content = `<section class="rohr-chat-card"><h3>${escapeHtml(localize("Features.ArcaneInterference"))}</h3><p>${escapeHtml(localize("Chat.ArcaneInterference", { dc, proficiency }))}</p><p>${escapeHtml(localize("Chat.RemainingUses", { value: remaining.value, max: remaining.max }))}</p></section>`;
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
+  await foundry.documents.ChatMessage.create({
+    speaker: foundry.documents.ChatMessage.getSpeaker({ actor }),
     content,
     flags: { [MODULE_ID]: { feature: "arcane-interference", dc } }
   });
@@ -292,9 +292,9 @@ export async function useArcaneInterference(actor) {
 export async function usePerfectParry(actor) {
   const remaining = await consumeActorResource(actor, "perfectParry");
   const rollData = actor.getRollData();
-  const roll = await new Roll("1d10 + @prof + @abilities.str.mod", rollData).evaluate();
+  const roll = await new foundry.dice.Roll("1d10 + @prof + @abilities.str.mod", rollData).evaluate();
   await roll.toMessage({
-    speaker: ChatMessage.getSpeaker({ actor }),
+    speaker: foundry.documents.ChatMessage.getSpeaker({ actor }),
     flavor: localize("Chat.PerfectParry", { actor: actor.name })
   });
   return { total: roll.total, remaining };
@@ -330,7 +330,7 @@ export async function activateAbsoluteRestriction(actor) {
     }
   }]);
   const content = `<section class="rohr-chat-card"><h3>${escapeHtml(localize("Features.AbsoluteRestriction"))}</h3><p>${escapeHtml(localize("Chat.AbsoluteRestriction"))}</p><p>${escapeHtml(localize("Chat.RemainingUses", { value: remaining.value, max: remaining.max }))}</p></section>`;
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content });
+  await foundry.documents.ChatMessage.create({ speaker: foundry.documents.ChatMessage.getSpeaker({ actor }), content });
   return { effect: effect[0], remaining };
 }
 

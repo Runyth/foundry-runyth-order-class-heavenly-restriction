@@ -34,7 +34,7 @@ function registerCoreProvider() {
     version: MODULE_VERSION,
     category: "class",
     content: "heavenly-restriction",
-    openDashboard: () => new HeavenlyRestrictionDashboard().render(true)
+    openDashboard: () => new HeavenlyRestrictionDashboard().render({ force: true })
   });
 }
 
@@ -43,7 +43,7 @@ function exposeApi() {
   module.api = Object.freeze({
     version: MODULE_VERSION,
     content: CONTENT_PACKAGE,
-    openDashboard: () => new HeavenlyRestrictionDashboard().render(true),
+    openDashboard: () => new HeavenlyRestrictionDashboard().render({ force: true }),
     importWorldContent,
     deleteWorldContent,
     createWorldExport,
