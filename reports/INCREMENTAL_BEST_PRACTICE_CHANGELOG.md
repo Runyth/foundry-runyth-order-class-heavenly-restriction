@@ -19,3 +19,12 @@ This engineering log records quality improvements in implementation order rather
 15. Added repository, operator, compatibility, security, UX, source-fidelity, testing, release, and known-limitation documentation.
 16. Added canonical provenance migration fallback, missing subclass restoration, precise Fighter/subclass sync triggers, and transactional feature-resource rollback.
 17. Added reproducible three-archive packaging, archive extraction verification, inventories, checksums, and release evidence.
+18. Added failing actor-profile and picker-setting tests reproducing the Fighter-level-zero defect before implementation.
+19. Replaced system-field-only class detection with public D&D 5e Item identifier resolution and safe legacy/custom fallbacks.
+20. Separated actual class summaries, total character level, and Fighter level so multiclass display and subclass progression remain independently correct.
+21. Added deterministic actor filtering by regular expression, folder scope, and optional recursive descendants with explicit invalid-input behavior.
+22. Preserved the simple actor select as the default and added the scalable hierarchical picker only through an opt-in world setting.
+23. Disabled dependent picker settings until the opt-in setting is active, reducing configuration ambiguity.
+24. Added localised in-dashboard onboarding and explicit Strength-versus-Dexterity Arcane Interference guidance.
+25. Extended mocked service, settings, dashboard contract, localisation, runtime-build, and installer-content tests for patch workflows.
+26. Updated Foundry v13 and D&D 5e 5.3.3 compatibility audits without broadening the declared version boundary.

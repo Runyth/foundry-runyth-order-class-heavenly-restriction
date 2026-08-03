@@ -2,6 +2,34 @@
 
 All notable changes to **Runyth Order: Class Heavenly Restriction** are documented here.
 
+## [1.0.1] - 2026-08-03
+
+### Fixed
+
+- Fixed D&D 5e class detection by preferring the public class Item `identifier` property while retaining safe fallbacks for older or custom class Items.
+- Fixed every character being presented as **Fighter level 0** in actor installation controls.
+- Fixed actor labels so they now show the actor's actual class composition, total character level, detected Fighter level, and installation state.
+- Fixed multiclass display and Fighter-level extraction without relying solely on an Item name.
+
+### Added
+
+- Added a small **Getting Started** button at the bottom of the dashboard.
+- Added a localised onboarding dialog covering system and actor requirements, world-content import, actor installation, synchronisation, feature controls, long-rest resources, and Arcane Void behavior.
+- Added a persistent dashboard explanation of the Arcane Interference ability choice: Strength uses the actor's Strength modifier, Dexterity uses the actor's Dexterity modifier, and both use the same proficiency bonus in `8 + Proficiency Bonus + chosen modifier`.
+- Added an opt-in **Hierarchical Actor Picker** world setting; the original simple actor drop-down remains the default.
+- Added dependent world settings for case-insensitive regular-expression actor-name filtering, Actor-folder restriction, and optional recursive inclusion of subfolders.
+- Added a scrollable, searchable folder tree designed for worlds containing large actor collections.
+- Added safe handling for invalid regular expressions and deleted configured folders without crashing the dashboard or exposing unintended actors.
+- Added automated actor-profile, multiclass, picker hierarchy, regex, folder, recursion, settings dependency, dashboard contract, and Foundry service tests.
+- Added a recorded red-phase test result for the patch's test-driven implementation.
+
+### Compatibility and Quality
+
+- Verified the manifest contract against D&D 5e 5.3.3 while retaining the declared Foundry v13-compatible 5.2.0–5.3.99 range.
+- Extended localisation and release validation to include the new Getting Started template.
+- Extended installer verification so the onboarding template is mandatory in the runtime archive.
+- Preserved all subclass content, actor automation, import/export behavior, security boundaries, and existing dashboard workflows outside the requested patch scope.
+
 ## [1.0.0] - 2026-08-03
 
 ### Added

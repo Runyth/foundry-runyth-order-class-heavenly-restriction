@@ -27,7 +27,7 @@ Examples:
 - `Test: Define permission and installation guards`
 - `Docs: Add compatibility and audit reports`
 - `Prog: Add reproducible release packaging`
-- `Release: Prepare version 1.0.0`
+- `Release: Prepare version 1.0.1`
 
 Do not use `Chore:`. Use `Prog:` for progress-oriented repository work.
 

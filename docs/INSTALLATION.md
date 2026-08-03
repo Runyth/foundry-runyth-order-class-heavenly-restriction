@@ -13,7 +13,7 @@ The module deliberately declares a maximum D&D 5e version of 5.3.99 because the 
 ## Manual installation
 
 1. Stop the Foundry server.
-2. Extract `runyth-order-class-heavenly-restriction-v1.0.0.zip` into `<Foundry Data>/modules`.
+2. Extract `runyth-order-class-heavenly-restriction-v1.0.1.zip` into `<Foundry Data>/modules`.
 3. Verify this exact path exists:
 
    `Data/modules/runyth-order-class-heavenly-restriction/module.json`
@@ -32,6 +32,7 @@ The module deliberately declares a maximum D&D 5e version of 5.3.99 because the 
 5. Confirm the health panel reports Foundry 13, D&D 5e 5.2.x or 5.3.x, and active Runyth Order.
 6. Select **Import or Update Content**.
 7. Confirm the dashboard reports `8 / 8 · Complete`.
+8. Select **Getting Started** at the bottom of the dashboard and follow the actor-installation walkthrough.
 
 The import creates or updates a root Item folder named **Runyth Order: Heavenly Restriction** unless the GM changes the setting.
 

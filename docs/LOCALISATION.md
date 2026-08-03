@@ -26,4 +26,4 @@ No language selector appears in the dashboard. Language selection remains part o
 
 ## Content language
 
-Version 1.0.0 preserves the supplied subclass text in English. A future content translation should be delivered as a deliberate language-aware content migration so existing world Items are not silently overwritten with an unintended language.
+Version 1.0.1 preserves the supplied subclass text in English. A future content translation should be delivered as a deliberate language-aware content migration so existing world Items are not silently overwritten with an unintended language.

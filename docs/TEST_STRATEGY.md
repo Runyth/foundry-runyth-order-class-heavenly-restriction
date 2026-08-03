@@ -4,13 +4,27 @@
 
 | Layer | Coverage |
 |---|---|
-| Pure unit tests | Proficiency, DC, resources, synchronisation, unlocks, validation |
+| Pure unit tests | Proficiency, DC, resources, class profiles, actor filters, folder recursion, synchronisation, unlocks, validation |
 | Content tests | Feature count, levels, descriptions, source flags, Item sources, advancements |
-| Integration tests | Mocked world import/update, actor install/sync/remove, permission and level gates |
+| Integration tests | Mocked world import/update, actor install/sync/remove, real class-level resolution, filtered dashboard context, permission and level gates |
+| UI contract tests | Default selector retention, hierarchical selector markup, onboarding action/template, ability-choice guidance |
+| Settings tests | Opt-in defaults, dependent settings, choices, and disabled-state behavior |
 | Contract tests | Manifest, dependencies, localisation, source fidelity, runtime file references |
 | Static audit | Deprecated APIs, private APIs, dynamic evaluation, direct HTML injection, identity drift |
-| Release tests | Runtime-only build tree and installer-purity allowlist |
+| Release tests | Runtime-only build tree, required onboarding template, and installer-purity allowlist |
 | Manual acceptance | Foundry v13 and D&D 5e 5.2/5.3 browser protocol |
+
+## Patch regression matrix
+
+| Regression | Automated assertion |
+|---|---|
+| Every actor shown as Fighter 0 | Public `item.identifier`, class levels, prepared total level, and multiclass summaries |
+| Non-Fighters mislabeled | Actual class summary retained; Fighter level remains independently zero |
+| Large Actor worlds | Stable nested rows, deterministic sorting, bounded scroll container |
+| Regex failure | Invalid expression reported without exception |
+| Folder overexposure | Missing folder fails closed; recursion can be disabled |
+| Unclear setup | Getting Started action, template, localisation keys, and ability explanation required by contracts |
+| Settings discoverability | Simple picker defaults on; dependent fields disable until opt-in |
 
 ## Commands
 
@@ -26,7 +40,8 @@ npm run check
 
 ## Test-driven evidence
 
-- `initial-test-failure.txt` records the first intentional failing test phase.
+- `initial-test-failure.txt` records the original release's first intentional failing test phase.
+- `initial-patch-test-failure.txt` records patch 1.0.1's failing actor-selection and settings contracts before implementation.
 - Git history separates test-contract commits from their corresponding implementation commits for key workflows.
 - Feature-level and security hardening were also introduced through failing tests before implementation.
 

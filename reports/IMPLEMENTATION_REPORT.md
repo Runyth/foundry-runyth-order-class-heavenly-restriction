@@ -1,30 +1,36 @@
 # Implementation Report
 
-## Objective
+## Patch objective
 
-Create a production-oriented complementary Runyth Order module for the supplied Heavenly Restriction Fighter subclass, with Foundry v13 compatibility, modular localisation, actor and content workflows, defensive UX, tests, audits, Git history, and three release archives.
+Deliver a focused patch without altering the established subclass content or feature workflows:
 
-## Delivered architecture
+1. Correct actor class and level reporting.
+2. Add concise in-dashboard onboarding.
+3. Explain the Arcane Interference Strength/Dexterity selection.
+4. Preserve the simple selector by default while adding an opt-in scalable actor picker.
+5. Add regex, folder, and recursion controls for large worlds.
+6. Extend compatibility, functionality, localisation, and release tests.
 
-- Immutable canonical content package.
-- D&D 5e world Item source generation.
-- Idempotent import and deletion scope.
-- Actor install, sync, resource, feature, and removal services.
-- ApplicationV2 GM dashboard.
-- Native Foundry settings and language infrastructure.
-- Runyth Order provider and provenance integration.
-- Public module API.
-- CI and release workflows.
-- Reproducible local packaging.
+## Root cause
 
-## Engineering decisions
+Version 1.0.0 read only `item.system.identifier` when identifying Fighter class Items. D&D 5e 5.3 exposes the canonical class identifier through the public Item `identifier` property. The resulting mismatch caused every dashboard entry to fall back to Fighter level zero.
 
-- Context-sensitive rules are preserved in text/chat rather than represented with overbroad permanent effects.
-- World content is keyed by source flags, not names.
-- Resource synchronisation preserves the number of spent uses when maxima increase and unlocks new feature resources at full value.
-- Dashboard controls are advisory UX; service-layer permission, installation, feature, level, and resource checks remain authoritative.
-- D&D 5e compatibility is capped at the v13-aligned 5.3 line.
+## Delivered patch architecture
+
+- Pure actor-selection utilities for class identity, class levels, class summaries, folder ancestry, regex filters, and deterministic hierarchy rows.
+- Public-identifier-first D&D 5e class resolution with compatibility fallbacks.
+- Separate total character level and Fighter level semantics.
+- Original simple searchable drop-down retained as the default.
+- Optional scrollable folder-tree picker controlled through world settings.
+- Regex, folder, and recursion filters applied only when hierarchy mode is enabled.
+- Safe invalid-regex and missing-folder outcomes.
+- Localised Getting Started DialogV2 workflow and persistent ability-choice hint.
+- Updated validation and packaging contracts requiring the onboarding template.
+
+## Scope protection
+
+The canonical subclass package, feature descriptions, source fidelity, import/export envelope schema, actor feature automation, security checks, and resource behavior were not redesigned. Source snapshots changed only where the patch version provenance changed.
 
 ## Verification statement
 
-Automated checks run in Node with mocked Foundry document behavior and official API/schema contracts. The repository does not claim a licensed live Foundry execution in the build container. A complete manual smoke-test protocol is included.
+Automated checks run in Node with mocked Foundry document behavior and official API/schema contracts. The repository does not claim a licensed live Foundry execution in the build container. The expanded manual smoke-test protocol covers the exact actor identity and picker regression matrix.

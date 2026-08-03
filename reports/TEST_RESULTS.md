@@ -4,15 +4,32 @@
 
 | Metric | Result |
 |---|---:|
-| Test files | 7 |
-| Tests | 22 |
-| Passed | 22 |
+| Test files | 10 |
+| Tests | 32 |
+| Passed | 32 |
 | Failed | 0 |
-| Overall line coverage | 88.36% |
-| Overall branch coverage | 84.43% |
-| Overall function coverage | 84.14% |
-| Runtime modules scanned | 9 |
-| Formatting/validation files scanned | 63 |
+| Overall line coverage | 92.98% |
+| Overall branch coverage | 82.49% |
+| Overall function coverage | 88.69% |
+| Runtime modules scanned | 10 |
+| Formatting/validation files scanned | 69 |
+
+## Patch regression coverage
+
+| Area | Result |
+|---|---|
+| Public D&D 5e class identifier | Pass |
+| Safe class-identity fallbacks | Pass |
+| Real class and total-level labels | Pass |
+| Multiclass Fighter progression | Pass |
+| Default simple actor selector | Pass |
+| Hierarchical folder rows | Pass |
+| Regex filtering and invalid regex | Pass |
+| Folder restriction and recursion | Pass |
+| Deleted-folder fail-closed behavior | Pass |
+| Dependent world settings | Pass |
+| Getting Started dialog contract | Pass |
+| Strength/Dexterity guidance | Pass |
 
 ## Quality gates
 
@@ -20,6 +37,7 @@
 |---|---|
 | Formatting | Pass |
 | Unit and integration tests | Pass |
+| Dashboard and settings contract tests | Pass |
 | Source-fidelity tests | Pass |
 | Permission and feature-gate tests | Pass |
 | Migration and transactional rollback tests | Pass |
@@ -34,7 +52,7 @@
 
 ## Environment
 
-The final local release run used Node.js 22.16.0 and npm 10.9.2. GitHub Actions independently defines quality runs for Node.js 22 and 24.
+The final local release run used Node.js 22.16.0 and npm 10.9.2 and records operating-system, Git-revision, and archive evidence under `test-results`. GitHub Actions independently defines quality runs for Node.js 22 and 24.
 
 ## Evidence files
 
@@ -51,4 +69,4 @@ The documentation archive includes:
 
 ## Verification boundary
 
-A licensed Foundry VTT browser runtime was not available in the build container. The release therefore distinguishes automated API/schema verification from the included live manual smoke-test protocol.
+A licensed Foundry VTT browser runtime was not available in the build container. The release therefore distinguishes automated API/schema verification from the expanded live manual smoke-test protocol.

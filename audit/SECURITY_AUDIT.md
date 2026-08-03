@@ -16,7 +16,8 @@ Reviewed risks include unauthorised world mutation, unauthorised actor mutation,
 | Malformed or foreign JSON | Envelope and content validation | Pass |
 | Duplicate world Items | Source-flag idempotent upsert | Pass |
 | Overbroad deletion | Canonical source-flag filter | Pass |
-| Injection | Escaped dynamic chat content; no dynamic evaluation | Pass |
+| Injection | Escaped dynamic chat content; no dynamic evaluation; regex compilation guarded | Pass |
+| Deleted picker folder | Fail-closed empty result prevents accidental actor-scope expansion | Pass |
 | Log growth | 50-entry retention limit | Pass |
 | Installer leakage | Runtime allowlist and forbidden-file checks | Pass |
 

@@ -8,10 +8,10 @@ A complementary Foundry Virtual Tabletop module for **Runyth Order** that implem
 |---|---|
 | Display name | Runyth Order: Class Heavenly Restriction |
 | Module ID | `runyth-order-class-heavenly-restriction` |
-| Version | `1.0.0` |
+| Version | `1.0.1` |
 | Default branch | `master` |
 | Foundry VTT | 13 |
-| D&D 5e system | 5.2.0–5.3.99 |
+| D&D 5e system | 5.2.0–5.3.99; verified against 5.3.3 |
 | Required module | Runyth Order 1.0.3 or newer |
 
 ## Included subclass features
@@ -30,7 +30,9 @@ The module preserves the supplied homebrew rules text. It does not silently reba
 
 ## Main capabilities
 
-- Foundry v13 `ApplicationV2` dashboard with resizing, minimisation, remembered size and position, viewport-safe restoration, actor filtering, and unavailable-action disabling.
+- Foundry v13 `ApplicationV2` dashboard with resizing, minimisation, remembered size and position, viewport-safe restoration, accurate class/level summaries, actor filtering, and unavailable-action disabling.
+- Simple actor drop-down by default, with an optional scrollable hierarchical picker, regular-expression filtering, folder scoping, and configurable subfolder recursion.
+- Built-in **Getting Started** guide explaining prerequisites, installation workflow, feature use, and the Strength-versus-Dexterity Arcane Interference choice.
 - Idempotent world import/update for one subclass Item and seven feature Items.
 - Deterministic D&D 5e Item Grant advancements by Fighter level.
 - Actor installation, synchronisation, removal, and long-rest resource reset.
@@ -50,6 +52,7 @@ The module preserves the supplied homebrew rules text. It does not silently reba
 4. Enable **Runyth Order: Class Heavenly Restriction** in the world.
 5. Open **Configure Settings → Module Settings → Heavenly Restriction Dashboard**.
 6. Select **Import or Update Content**.
+7. Select **Getting Started** at the dashboard bottom for the actor installation and feature-use walkthrough.
 
 See [Installation](docs/INSTALLATION.md) and [GM Guide](docs/GM_GUIDE.md) for the complete workflow.
 
