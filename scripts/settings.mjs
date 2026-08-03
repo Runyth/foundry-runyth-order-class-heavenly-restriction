@@ -4,6 +4,11 @@ import {
   SETTING_KEYS
 } from "./constants.mjs";
 import { createActorFolderChoices } from "./actor-selection.mjs";
+import { invalidateDashboardContext } from "./services/foundry-service.mjs";
+import { scheduleIdleTask } from "./performance.mjs";
+
+let cancelFolderChoiceRefresh = null;
+let folderChoiceRefreshTimer = null;
 
 function actorFolderChoices() {
   const label = game.i18n?.localize?.(`${MODULE_ID}.Settings.ActorFolder.All`) ?? "All Actor Folders";
@@ -15,6 +20,22 @@ export function refreshActorFolderChoices() {
   if (setting) setting.choices = actorFolderChoices();
 }
 
+export function scheduleActorFolderChoicesRefresh() {
+  if (folderChoiceRefreshTimer !== null) globalThis.clearTimeout(folderChoiceRefreshTimer);
+  cancelFolderChoiceRefresh?.();
+  folderChoiceRefreshTimer = globalThis.setTimeout(() => {
+    folderChoiceRefreshTimer = null;
+    cancelFolderChoiceRefresh = scheduleIdleTask(() => {
+      cancelFolderChoiceRefresh = null;
+      refreshActorFolderChoices();
+    }, { timeout: 250 });
+  }, 50);
+}
+
+function invalidateDashboard() {
+  invalidateDashboardContext();
+}
+
 function registerActorPickerSettings() {
   game.settings.register(MODULE_ID, SETTING_KEYS.hierarchicalActorPicker, {
     name: `${MODULE_ID}.Settings.HierarchicalActorPicker.Name`,
@@ -22,7 +43,8 @@ function registerActorPickerSettings() {
     scope: "world",
     config: true,
     type: Boolean,
-    default: false
+    default: false,
+    onChange: invalidateDashboard
   });
 
   game.settings.register(MODULE_ID, SETTING_KEYS.actorNameRegex, {
@@ -31,7 +53,8 @@ function registerActorPickerSettings() {
     scope: "world",
     config: true,
     type: String,
-    default: ""
+    default: "",
+    onChange: invalidateDashboard
   });
 
   game.settings.register(MODULE_ID, SETTING_KEYS.actorFolderId, {
@@ -41,7 +64,8 @@ function registerActorPickerSettings() {
     config: true,
     type: String,
     choices: actorFolderChoices(),
-    default: ""
+    default: "",
+    onChange: invalidateDashboard
   });
 
   game.settings.register(MODULE_ID, SETTING_KEYS.actorFolderRecursive, {
@@ -50,7 +74,8 @@ function registerActorPickerSettings() {
     scope: "world",
     config: true,
     type: Boolean,
-    default: true
+    default: true,
+    onChange: invalidateDashboard
   });
 }
 

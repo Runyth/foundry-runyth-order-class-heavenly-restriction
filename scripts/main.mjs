@@ -1,11 +1,19 @@
-import { CORE_MODULE_ID, MODULE_ID, MODULE_TITLE, MODULE_VERSION, SETTING_KEYS } from "./constants.mjs";
+import {
+  CORE_API_VERSION,
+  CORE_MODULE_ID,
+  MODULE_ID,
+  MODULE_TITLE,
+  MODULE_VERSION,
+  PROVIDER_NAMING,
+  SETTING_KEYS
+} from "./constants.mjs";
 import { CONTENT_PACKAGE } from "./content.mjs";
 import { HeavenlyRestrictionDashboard } from "./apps/dashboard.mjs";
 import { logger } from "./logger.mjs";
 import {
   configureActorPickerSettingsUi,
-  refreshActorFolderChoices,
-  registerSettings
+  registerSettings,
+  scheduleActorFolderChoicesRefresh
 } from "./settings.mjs";
 import {
   activateAbsoluteRestriction,
@@ -15,6 +23,7 @@ import {
   importExportEnvelope,
   importWorldContent,
   installOnActor,
+  invalidateDashboardContext,
   isBlockedArcaneUse,
   resetActorResources,
   shouldSynchroniseActorFromItem,
@@ -25,13 +34,16 @@ import {
 } from "./services/foundry-service.mjs";
 
 const syncTimers = new Map();
+let dashboard = null;
 
 function openDashboard() {
   if (!game.user?.isGM) {
     ui.notifications.warn(game.i18n.localize(`${MODULE_ID}.Errors.GameMasterRequired`));
     return null;
   }
-  return new HeavenlyRestrictionDashboard().render({ force: true });
+  dashboard ??= new HeavenlyRestrictionDashboard();
+  void dashboard.render({ force: true });
+  return dashboard;
 }
 
 function registerCoreProvider() {
@@ -39,16 +51,28 @@ function registerCoreProvider() {
   const api = core?.api;
   if (!core?.active || typeof api?.registerProvider !== "function") {
     logger.warn("Runyth Order provider registration API was not available; standalone features remain operational.");
-    return;
+    return null;
   }
-  api.registerProvider({
-    id: MODULE_ID,
-    title: MODULE_TITLE,
-    version: MODULE_VERSION,
-    category: "class",
-    content: "heavenly-restriction",
-    openDashboard
-  });
+  try {
+    return api.registerProvider({
+      id: MODULE_ID,
+      moduleId: MODULE_ID,
+      title: MODULE_TITLE,
+      version: MODULE_VERSION,
+      category: "class",
+      content: "heavenly-restriction",
+      naming: PROVIDER_NAMING,
+      coreApi: {
+        minimum: CORE_API_VERSION,
+        maximum: CORE_API_VERSION
+      },
+      capabilities: ["content.subclasses"],
+      openDashboard
+    });
+  } catch (error) {
+    logger.error("Runyth Order provider registration failed; standalone features remain operational.", error);
+    return null;
+  }
 }
 
 function exposeApi() {
@@ -71,12 +95,16 @@ function exposeApi() {
   });
 }
 
+function invalidateDashboardFromDocument() {
+  invalidateDashboardContext();
+}
+
 Hooks.once("init", () => {
   registerSettings(HeavenlyRestrictionDashboard);
 });
 
 Hooks.once("ready", () => {
-  refreshActorFolderChoices();
+  scheduleActorFolderChoicesRefresh();
   exposeApi();
   registerCoreProvider();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
@@ -95,6 +123,7 @@ Hooks.on("dnd5e.restCompleted", (actor, result) => {
 });
 
 Hooks.on("updateItem", (item) => {
+  invalidateDashboardContext();
   const actor = item.parent;
   if (!actor || !game.settings.get(MODULE_ID, SETTING_KEYS.autoSyncActorFeatures)) return;
   if (!actor.getFlag(MODULE_ID, "installed")) return;
@@ -106,12 +135,18 @@ Hooks.on("updateItem", (item) => {
   }, 250));
 });
 
+for (const hook of ["createActor", "updateActor", "deleteActor", "createItem", "deleteItem"]) {
+  Hooks.on(hook, invalidateDashboardFromDocument);
+}
+
 Hooks.on("renderSettingsConfig", (app, element) => {
   configureActorPickerSettingsUi(app, element);
 });
 
 for (const hook of ["createFolder", "updateFolder", "deleteFolder"]) {
   Hooks.on(hook, (folder) => {
-    if (folder?.type === "Actor") refreshActorFolderChoices();
+    if (folder?.type !== "Actor") return;
+    invalidateDashboardContext();
+    scheduleActorFolderChoicesRefresh();
   });
 }

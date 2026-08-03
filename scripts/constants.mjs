@@ -1,7 +1,14 @@
 export const MODULE_ID = "runyth-order-class-heavenly-restriction";
 export const MODULE_TITLE = "Runyth Order: Class Heavenly Restriction";
-export const MODULE_VERSION = "1.0.1";
+export const MODULE_VERSION = "1.0.2";
 export const CORE_MODULE_ID = "runyth-order";
+export const CORE_API_VERSION = "1.0.0";
+export const PROVIDER_NAMING = Object.freeze({
+  orderName: "Runyth Order",
+  moduleKind: "Class",
+  contentName: "Heavenly Restriction",
+  canonicalTitle: "Runyth Order: Class Heavenly Restriction"
+});
 export const PROVIDER_ID = "runyth-order-class-heavenly-restriction";
 export const SOURCE_SCHEMA_VERSION = 1;
 export const CONTENT_FOLDER_DEFAULT = "Runyth Order: Heavenly Restriction";
