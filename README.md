@@ -8,7 +8,7 @@ A complementary Foundry Virtual Tabletop module for **Runyth Order** that implem
 |---|---|
 | Display name | Runyth Order: Class Heavenly Restriction |
 | Module ID | `runyth-order-class-heavenly-restriction` |
-| Version | `1.0.1` |
+| Version | `1.0.2` |
 | Default branch | `master` |
 | Foundry VTT | 13 |
 | D&D 5e system | 5.2.0–5.3.99; verified against 5.3.3 |
@@ -31,9 +31,9 @@ The module preserves the supplied homebrew rules text. It does not silently reba
 ## Main capabilities
 
 - Foundry v13 `ApplicationV2` dashboard with resizing, minimisation, remembered size and position, viewport-safe restoration, accurate class/level summaries, actor filtering, and unavailable-action disabling.
-- Simple actor drop-down by default, with an optional scrollable hierarchical picker, regular-expression filtering, folder scoping, and configurable subfolder recursion.
+- Simple actor drop-down by default, with an optional lazily rendered, scrollable hierarchical picker, regular-expression filtering, folder scoping, and configurable subfolder recursion.
 - Built-in **Getting Started** guide explaining prerequisites, installation workflow, feature use, and the Strength-versus-Dexterity Arcane Interference choice.
-- Idempotent world import/update for one subclass Item and seven feature Items.
+- Idempotent, batched world import/update for one subclass Item and seven feature Items.
 - Deterministic D&D 5e Item Grant advancements by Fighter level.
 - Actor installation, synchronisation, removal, and long-rest resource reset.
 - Validated JSON export/import with schema and module identity checks.
@@ -42,7 +42,8 @@ The module preserves the supplied homebrew rules text. It does not silently reba
 - Canonical `flags.runyth-order.source` provenance metadata.
 - English default interface using Foundry's standard localisation mechanism, with no custom language selector.
 - Restricted world operations, actor ownership checks, destructive-action confirmation, and a bounded operation log.
-- Node-based unit, integration, source-fidelity, validation, deprecation, security, build, and installer-purity gates.
+- Cached dashboard snapshots, indexed folder traversal, delegated events, animation-frame search throttling, cooperative rendering yields, idle settings refreshes, and CSS layout containment for responsive large-world use.
+- Node-based unit, integration, source-fidelity, validation, deprecation, security, performance-benchmark, build, and installer-purity gates.
 
 ## Installation
 
@@ -98,7 +99,9 @@ The repository uses test-driven commits, a protected `master` workflow, and capi
 - [D&D 5e Item Source Snapshot](source/ITEM_SOURCE_SNAPSHOT.json)
 - [Export Envelope Example](source/EXPORT_ENVELOPE_EXAMPLE.json)
 - [Foundry v13 Audit](audit/FOUNDRY_V13_AUDIT.md)
+- [Performance Audit](audit/PERFORMANCE_AUDIT.md)
 - [Quality Gate Report](audit/QUALITY_GATE_REPORT.md)
+- [Runtime Log Analysis](reports/RUNTIME_LOG_ANALYSIS.md)
 
 ## Upstream references
 

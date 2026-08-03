@@ -1,47 +1,39 @@
 # Compatibility
 
-## Declared matrix
+## Supported baseline
 
-| Component | Minimum | Verified contract | Maximum |
-|---|---:|---:|---:|
-| Foundry VTT | 13 | 13.350 API contract | 13 |
-| D&D 5e | 5.2.0 | 5.3.3 | 5.3.99 |
-| Runyth Order | 1.0.3 | API feature detection | Not pinned |
-| Node.js development | 22.13.0 | 22 and 24 in CI | Below 27 |
+| Component | Declared range | Verified target |
+|---|---:|---:|
+| Foundry VTT | 13 only | 13.351 contract |
+| D&D 5e | 5.2.0–5.3.99 | 5.3.3 |
+| Runyth Order | 1.0.3 or newer compatible patch | 1.0.4 |
+| Runyth Order public API | 1.0.0 | 1.0.0 |
 
-## Foundry v13 basis
+## Foundry v13 contract
 
-The implementation uses:
+The runtime uses ApplicationV2, DialogV2, namespaced Handlebars rendering, public document collections, namespaced Roll and ChatMessage APIs, and public bulk Item creation/update methods. Static auditing rejects V1 applications, legacy dialog calls, deprecated utility globals, private Foundry members, and direct HTML injection.
 
-- `foundry.applications.api.ApplicationV2`
-- `foundry.applications.api.HandlebarsApplicationMixin`
-- `foundry.applications.api.DialogV2`
-- `foundry.applications.handlebars.renderTemplate`
-- `foundry.documents.Folder`
-- `foundry.documents.Item`
-- `foundry.documents.ChatMessage`
-- `foundry.dice.Roll`
-- `game.settings.register` and `game.settings.registerMenu`
-- Public Document create, update, delete, flag, and embedded-document operations
+The dashboard's performance path uses browser-standard `AbortController`, `DocumentFragment`, animation frames, and idle callbacks with safe timer fallbacks. These helpers do not depend on undocumented Foundry internals.
 
-Reference: https://foundryvtt.com/api/v13/
+## D&D 5e contract
 
-## D&D 5e basis
+Class recognition prefers the public D&D 5e Item `identifier`, then retains documented-data fallbacks for custom or older class Items. Total character level and Fighter level remain distinct so multiclass Actors display correctly and subclass feature gates use only Fighter progression.
 
-The module targets the Foundry v13-compatible 5.2 and 5.3 system line. It uses the public activity and rest hook surfaces and models subclass and feature Items against the 5.3.x source layouts.
+The module listens only to the supported activity and completed-rest hooks used by its automation. Content and advancement structures remain validated against the existing D&D 5e 5.3.3 source snapshot.
 
-Patch 1.0.1 resolves class identity through the public D&D 5e Item `identifier` property first, with `system.identifier` and normalised Item names retained only as compatibility fallbacks. Levels are read from public class Item data, and total character level uses prepared actor details when available.
+## Runyth Order provider contract
 
-References:
+Version 1.0.2 registers a complete complementary-provider descriptor containing:
 
-- https://github.com/foundryvtt/dnd5e/wiki/Hooks
-- https://github.com/foundryvtt/dnd5e/tree/5.3.x/packs/_source/classes24/fighter
-- https://github.com/foundryvtt/dnd5e/releases/tag/release-5.3.3
+- provider and module ID;
+- display title and release version;
+- canonical naming metadata;
+- `coreApi.minimum` and `coreApi.maximum` set to API 1.0.0;
+- the `content.subclasses` capability;
+- the dashboard launcher.
 
-## Actor-picker compatibility
-
-The original HTML select remains the default. The optional hierarchical picker uses Foundry Actor folders, standard form inputs, ApplicationV2 rendering, and world settings. Regex matching is performed locally against character names and does not mutate Foundry documents.
+Registration failures are caught and reported without interrupting the module's own ready lifecycle. The dashboard and standalone API remain available even when the foundation integration cannot register.
 
 ## Verification boundary
 
-The repository contains executable Node tests with mocked Foundry documents and static contract checks. A licensed Foundry runtime was not available in the build container, so version 1.0.1 is not represented as having completed a live browser smoke test in that environment. The included manual smoke-test protocol is the final in-application acceptance procedure.
+Node tests, static contracts, deterministic builds, archived JSON parsing, and synthetic large-world benchmarks are automated. A licensed Foundry browser runtime was unavailable in the build environment, so live resize feel, focus order, and interaction with a production module set remain covered by the manual smoke-test checklist rather than claimed as automated browser validation.

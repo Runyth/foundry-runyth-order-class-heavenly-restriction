@@ -2,6 +2,34 @@
 
 All notable changes to **Runyth Order: Class Heavenly Restriction** are documented here.
 
+## [1.0.2] - 2026-08-03
+
+### Fixed
+
+- Fixed initial dashboard resize stutter after enabling the hierarchical Actor picker with a filtered folder and disabled recursion.
+- Fixed the complementary-provider descriptor by supplying the required Runyth Order API compatibility object, naming metadata, module ID, and capability declaration.
+- Isolated provider-registration failures so an integration problem cannot abort the module's Foundry `ready` hook or disable standalone dashboard functions.
+- Reused and focused an already rendered dashboard instead of forcing an unnecessary full rerender on every launcher invocation.
+
+### Performance
+
+- Replaced repeated folder scans and ancestry recomputation with indexed maps, memoised paths, and near-linear hierarchy traversal.
+- Cached dashboard Actor profiles, filtering results, import health, and operation-log context until a relevant Actor, Item, Folder, setting, or module operation invalidates the snapshot.
+- Deferred hierarchical Actor row creation until the picker is opened, keeping the closed picker out of resize layout and paint work.
+- Built large picker trees off-DOM with `DocumentFragment`, inserted rows in cooperative chunks, and cancelled stale work when the dashboard rerenders or closes.
+- Replaced per-Actor event listeners with delegated selection handling and throttled both picker search modes to animation frames.
+- Scheduled Actor-folder setting-choice regeneration as a debounced idle task instead of performing it synchronously during unrelated interaction.
+- Added CSS containment and `content-visibility` to reduce layout, style, and paint work for large dashboard sections and Actor lists.
+- Batched world Item creation and update operations through public Foundry document APIs instead of awaiting one write per record.
+
+### Testing and Compatibility
+
+- Added scalability tests that instrument folder-property access and fail on quadratic hierarchy behavior.
+- Added cooperative-yield, cancellation, animation-frame coalescing, dashboard cache, lazy-rendering, dashboard-reuse, provider-contract, and batched-import tests.
+- Added a repeatable synthetic benchmark covering 5,000 Actors and 500 Actor folders to the standard quality and release gates.
+- Added a focused runtime-log analysis separating the module-specific provider error from unrelated third-party warnings and failures.
+- Preserved the subclass content, actor eligibility rules, simple picker default, hierarchical filter semantics, automation, import/export schema, and security boundaries.
+
 ## [1.0.1] - 2026-08-03
 
 ### Fixed

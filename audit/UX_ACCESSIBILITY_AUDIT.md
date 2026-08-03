@@ -4,33 +4,23 @@
 
 | Requirement | Implementation | Status |
 |---|---|---|
-| Resizable | ApplicationV2 resizable window | Pass |
-| Movable | Positioned ApplicationV2 frame | Pass |
-| Remember size and position | Client setting persisted on close | Pass |
-| Survive monitor/layout changes | Saved geometry clamped to viewport | Pass |
-| Reset layout | Explicit reset button | Pass |
-| Scroll-safe | Internal dashboard overflow | Pass |
-| Default actor workflow | Original searchable native select remains default | Pass |
-| Accurate actor labels | Real class summary, total level, Fighter level, and installation state | Pass |
-| Large actor lists | Optional searchable and scrollable hierarchical folder picker | Pass |
-| Actor visibility controls | Regex, folder, and optional recursion settings | Pass |
-| Conditional settings | Dependent filters visibly disabled until hierarchy opt-in | Pass |
-| Onboarding | Bottom-aligned Getting Started button and localised guide dialog | Pass |
-| Ability-choice clarity | Persistent hint and detailed Strength/Dexterity explanation | Pass |
-| Clear unavailable actions | Actor, install, and level-aware disabled buttons | Pass |
-| Destructive safety | Confirmation dialogs and danger styling | Pass |
-| Text padding | Inputs, panels, picker rows, and controls use explicit spacing | Pass |
-| Theme resilience | Foundry variables with fallback values | Pass |
-| Localisation | Both dashboard templates use language keys | Pass |
-| Language setting location | Foundry global settings only | Pass |
-| Keyboard baseline | Native inputs, selects, radios, details, buttons, and focus behavior | Pass |
+| Resizable and movable | Foundry v13 ApplicationV2 positioned window | Pass |
+| Remember geometry | Client state persisted and viewport-clamped | Pass |
+| Reopen efficiently | Existing rendered instance is focused | Pass |
+| Default Actor workflow | Native searchable select remains default | Pass |
+| Large worlds | Optional scrollable hierarchy rendered only on demand | Pass |
+| Resize fluidity | Closed picker excluded from layout; sections contained | Pass |
+| Progressive work | Localised busy state and cooperative row chunks | Pass |
+| Search fluidity | Input work throttled to animation frames | Pass |
+| Selection semantics | Native radios with one delegated change handler | Pass |
+| Actor visibility controls | Regex, folder, and recursion settings | Pass |
+| Failure clarity | Invalid regex and missing folder warnings | Pass |
+| Onboarding | Bottom Getting Started action | Pass |
+| Ability clarity | Strength/Dexterity formula guidance | Pass |
+| Destructive safety | Confirmations and danger styling | Pass |
+| Keyboard baseline | Native select, search, details, radios, and buttons | Pass |
+| Localisation | Dashboard and loading states use language keys | Pass |
 
-## Failure behavior
+## Accessibility boundary
 
-- Invalid regular expressions produce a visible warning and do not prevent dashboard rendering.
-- A deleted configured Actor folder produces a visible warning and no selectable Actors, preventing accidental scope broadening.
-- Disabling recursion predictably excludes nested folders such as familiar collections.
-
-## Limitations
-
-A live accessibility-tree and screen-reader pass requires the licensed Foundry browser runtime and is included in the manual acceptance stage.
+A live screen-reader and accessibility-tree pass requires the licensed browser runtime. The manual checklist includes focus, keyboard, loading-state, and large-list interaction checks.

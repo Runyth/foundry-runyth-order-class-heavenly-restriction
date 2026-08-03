@@ -1,72 +1,49 @@
 # Test Results
 
-## Final automated result
+## Final pre-documentation run
 
 | Metric | Result |
 |---|---:|
-| Test files | 10 |
-| Tests | 32 |
-| Passed | 32 |
+| Test files | 12 |
+| Tests | 41 |
+| Passed | 41 |
 | Failed | 0 |
-| Overall line coverage | 92.98% |
-| Overall branch coverage | 82.49% |
-| Overall function coverage | 88.69% |
-| Runtime modules scanned | 10 |
-| Formatting/validation files scanned | 69 |
+| Overall line coverage | 92.60% |
+| Overall branch coverage | 84.28% |
+| Overall function coverage | 87.45% |
 
-## Patch regression coverage
+The final release packaging run repeats the complete gate and stores its exact output under `test-results`.
 
-| Area | Result |
+## Performance coverage
+
+| Contract | Result |
 |---|---|
-| Public D&D 5e class identifier | Pass |
-| Safe class-identity fallbacks | Pass |
-| Real class and total-level labels | Pass |
-| Multiclass Fighter progression | Pass |
-| Default simple actor selector | Pass |
-| Hierarchical folder rows | Pass |
-| Regex filtering and invalid regex | Pass |
-| Folder restriction and recursion | Pass |
-| Deleted-folder fail-closed behavior | Pass |
-| Dependent world settings | Pass |
-| Getting Started dialog contract | Pass |
-| Strength/Dexterity guidance | Pass |
+| Near-linear hierarchy construction | Pass |
+| Memoised folder-choice paths | Pass |
+| Cached dashboard Actor profiles | Pass |
+| Explicit cache invalidation | Pass |
+| Lazy hierarchy DOM | Pass |
+| Cooperative yielding and cancellation | Pass |
+| Animation-frame input coalescing | Pass |
+| Delegated picker events | Pass |
+| Existing dashboard reuse | Pass |
+| Batched world Item writes | Pass |
+| 5,000 Actor / 500 folder benchmark | Pass |
 
-## Quality gates
+## Other quality gates
 
-| Gate | Result |
-|---|---|
-| Formatting | Pass |
-| Unit and integration tests | Pass |
-| Dashboard and settings contract tests | Pass |
-| Source-fidelity tests | Pass |
-| Permission and feature-gate tests | Pass |
-| Migration and transactional rollback tests | Pass |
-| Manifest, content, localisation, documentation, and dependency validation | Pass |
-| Deprecated/private API and security audit | Pass |
-| Runtime build | Pass |
-| Installer purity | Pass |
-| Source archive structure and extraction | Pass |
-| Installer archive structure and extraction | Pass |
-| Documentation archive structure and extraction | Pass |
-| Archived JSON parsing | Pass |
-
-## Environment
-
-The final local release run used Node.js 22.16.0 and npm 10.9.2 and records operating-system, Git-revision, and archive evidence under `test-results`. GitHub Actions independently defines quality runs for Node.js 22 and 24.
+Formatting, source fidelity, permissions, transactional rollback, manifest and localisation validation, deprecated/private API scanning, runtime build, installer purity, source archive Git history, documentation inventory, extraction, archived JSON parsing, and checksums are all mandatory release gates.
 
 ## Evidence files
 
-The documentation archive includes:
+The documentation archive contains:
 
-- `test-results/quality-gates.txt`
-- `test-results/environment.txt`
-- `test-results/git-status.txt`
-- `test-results/git-history.txt`
-- `test-results/git-revision.txt`
-- `test-results/source-archive-inventory.txt`
-- `test-results/install-archive-inventory.txt`
-- `test-results/pre-documentation-checksums.txt`
+- `initial-v1.0.2-test-failure.txt`;
+- `batch-red.txt`;
+- `test-results/quality-gates.txt`;
+- `test-results/performance-benchmark.txt`;
+- environment, Git revision/history/status, inventories, and checksums.
 
 ## Verification boundary
 
-A licensed Foundry VTT browser runtime was not available in the build container. The release therefore distinguishes automated API/schema verification from the expanded live manual smoke-test protocol.
+The build environment did not contain a licensed Foundry browser runtime. The exact resize and interaction scenarios are retained in `docs/MANUAL_SMOKE_TEST.md`.

@@ -13,7 +13,7 @@ The module deliberately declares a maximum D&D 5e version of 5.3.99 because the 
 ## Manual installation
 
 1. Stop the Foundry server.
-2. Extract `runyth-order-class-heavenly-restriction-v1.0.1.zip` into `<Foundry Data>/modules`.
+2. Extract `runyth-order-class-heavenly-restriction-v1.0.2.zip` into `<Foundry Data>/modules`.
 3. Verify this exact path exists:
 
    `Data/modules/runyth-order-class-heavenly-restriction/module.json`

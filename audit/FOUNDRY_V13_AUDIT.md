@@ -1,49 +1,29 @@
-# Foundry VTT v13 Compatibility Audit
+# Foundry VTT v13 API Audit
 
 ## Result
 
-**Pass with documented live-runtime verification boundary.** The patch was reviewed against the current Foundry v13 API documentation and build 13.350 contract.
+Pass for the module runtime.
 
-## Reviewed surfaces
+## Public surfaces used
 
-| Surface | Implementation | Status |
-|---|---|---|
-| Application framework | `ApplicationV2` with `HandlebarsApplicationMixin` | Pass |
-| Dialogs | `foundry.applications.api.DialogV2` | Pass |
-| Template rendering | `foundry.applications.handlebars.renderTemplate` | Pass |
-| Documents | Namespaced Folder, Item, and ChatMessage classes | Pass |
-| Actor folders | Public folder collection, IDs, parent relationships, and document folder references | Pass |
-| Dice | `foundry.dice.Roll` with `evaluate()` and `toMessage()` | Pass |
-| Settings | `game.settings.register` and `registerMenu` | Pass |
-| Hooks | Foundry lifecycle plus documented D&D 5e hooks | Pass |
-| Embedded documents | Public actor create/delete operations | Pass |
-| Flags | Public get/set/update flag paths | Pass |
-| Rendering | Object render options; no legacy `render(true)` | Pass |
-| Private APIs | Static audit denies unsupported underscore access | Pass |
+- `foundry.applications.api.ApplicationV2` and `HandlebarsApplicationMixin`;
+- `foundry.applications.api.DialogV2`;
+- `foundry.applications.handlebars.renderTemplate`;
+- `foundry.documents.Item.createDocuments` and `Item.updateDocuments` for batched world content;
+- public Actor embedded-document methods;
+- `foundry.documents.ChatMessage` and `foundry.dice.Roll`;
+- public hooks, settings, collections, flags, ownership, and document properties.
 
-## Actor-picker review
+## Performance-specific review
 
-- The native select remains the default and preserves existing behavior.
-- The optional hierarchical picker is rendered within ApplicationV2 and uses native search/radio controls.
-- Folder and regex filters are read-only selection constraints and do not mutate Actor documents.
-- Dependent settings are disabled through the rendered settings form without bypassing Foundry setting persistence.
-- Deleted folder references fail closed instead of reverting to an unrestricted actor list.
+- The closed hierarchical picker has no eagerly rendered Actor rows.
+- Folder and Actor hierarchy work uses indexed maps rather than private directory tree internals.
+- DOM assembly uses browser-standard fragments and abortable cooperative chunks.
+- Dashboard instance reuse calls public ApplicationV2 `rendered` and `bringToFront` members.
+- Cache invalidation is driven by public Foundry hooks and module operations.
 
-## Deprecated patterns rejected
+## Rejected patterns
 
-- `FormApplication`
-- ApplicationV1 `Dialog`
-- `Dialog.confirm`
-- `mergeObject`
-- `duplicate`
-- `render(true)`
-- retired `runyth-rules-core` identity
-- dynamic evaluation
-- direct `innerHTML` assignment
+The static audit rejects V1 application classes, legacy dialogs, deprecated merge/duplicate helpers, boolean rendering, retired module identities, private members, direct `innerHTML` assignment, dynamic code evaluation, and unfinished markers.
 
-## References
-
-- https://foundryvtt.com/api/v13/
-- https://foundryvtt.com/api/v13/classes/foundry.applications.api.ApplicationV2.html
-- https://foundryvtt.com/api/v13/classes/foundry.applications.api.DialogV2.html
-- https://foundryvtt.com/article/module-development/
+No compatibility warning in the supplied runtime log names this module for deprecated Foundry API use. The module-specific logged failure was a provider descriptor validation error, addressed separately in version 1.0.2.

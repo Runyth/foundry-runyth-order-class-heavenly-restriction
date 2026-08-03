@@ -1,50 +1,43 @@
 # Test Strategy
 
-## Test pyramid
+## Test-driven patch workflow
+
+The patch begins with failing contracts reproducing the reported resize and integration risks. Implementation commits follow only after the red evidence is recorded.
+
+## Automated layers
 
 | Layer | Coverage |
 |---|---|
-| Pure unit tests | Proficiency, DC, resources, class profiles, actor filters, folder recursion, synchronisation, unlocks, validation |
-| Content tests | Feature count, levels, descriptions, source flags, Item sources, advancements |
-| Integration tests | Mocked world import/update, actor install/sync/remove, real class-level resolution, filtered dashboard context, permission and level gates |
-| UI contract tests | Default selector retention, hierarchical selector markup, onboarding action/template, ability-choice guidance |
-| Settings tests | Opt-in defaults, dependent settings, choices, and disabled-state behavior |
-| Contract tests | Manifest, dependencies, localisation, source fidelity, runtime file references |
-| Static audit | Deprecated APIs, private APIs, dynamic evaluation, direct HTML injection, identity drift |
-| Release tests | Runtime-only build tree, required onboarding template, and installer-purity allowlist |
-| Manual acceptance | Foundry v13 and D&D 5e 5.2/5.3 browser protocol |
+| Source fidelity | All supplied restrictions, formulas, levels, ranges, durations, and resources. |
+| Pure unit tests | Class identity, levels, resources, filters, folder traversal, cache helpers, and performance primitives. |
+| Mocked Foundry integration | Import idempotency, bulk writes, Actor lifecycle, permissions, rollback, cache invalidation, and feature workflows. |
+| UI contract tests | Default selector, lazy hierarchy, delegated events, onboarding, ability guidance, and dashboard reuse. |
+| Provider tests | Required API compatibility object, naming metadata, capabilities, and failure isolation. |
+| Static audit | Deprecated/private APIs, injection risks, eager picker rendering, per-row listeners, and unfinished markers. |
+| Build/release | Runtime-only installer, source Git history, documentation evidence, archive roots, extraction, JSON parsing, and checksums. |
 
-## Patch regression matrix
+## Scalability tests
 
-| Regression | Automated assertion |
-|---|---|
-| Every actor shown as Fighter 0 | Public `item.identifier`, class levels, prepared total level, and multiclass summaries |
-| Non-Fighters mislabeled | Actual class summary retained; Fighter level remains independently zero |
-| Large Actor worlds | Stable nested rows, deterministic sorting, bounded scroll container |
-| Regex failure | Invalid expression reported without exception |
-| Folder overexposure | Missing folder fails closed; recursion can be disabled |
-| Unclear setup | Getting Started action, template, localisation keys, and ability explanation required by contracts |
-| Settings discoverability | Simple picker defaults on; dependent fields disable until opt-in |
+Instrumented hierarchy tests count folder-property reads. They fail when row or setting-choice construction regresses toward repeated full scans.
 
-## Commands
+The release benchmark uses a deterministic synthetic world containing 5,000 character Actors and 500 Actor folders. It measures filtering, hierarchy-row construction, and setting-choice generation. The aggregate threshold is intentionally generous enough for shared CI runners while still detecting severe algorithmic regressions.
 
-```bash
-npm run format:check
-npm test
-npm run validate
-npm run audit
-npm run build
-npm run verify:release
-npm run check
-```
+## Responsiveness contracts
 
-## Test-driven evidence
+Tests verify:
 
-- `initial-test-failure.txt` records the original release's first intentional failing test phase.
-- `initial-patch-test-failure.txt` records patch 1.0.1's failing actor-selection and settings contracts before implementation.
-- Git history separates test-contract commits from their corresponding implementation commits for key workflows.
-- Feature-level and security hardening were also introduced through failing tests before implementation.
+- cooperative chunk processing yields at bounded intervals;
+- stale work can be cancelled with an AbortSignal;
+- rapid search input is coalesced to the latest animation frame;
+- dashboard context is reused until explicit invalidation;
+- an already rendered dashboard is focused rather than rerendered;
+- world content writes are batched.
 
-## Coverage interpretation
+## Evidence
 
-Coverage is reported by Node's built-in test runner. Runtime modules that depend heavily on browser and Foundry globals are exercised through document mocks and contract audits. Line coverage is not treated as a substitute for source-fidelity, security, installer, and manual acceptance checks.
+Red-phase evidence is retained in:
+
+- `initial-v1.0.2-test-failure.txt`;
+- `batch-red.txt`.
+
+Final quality and benchmark output is generated into `test-results` during release packaging.

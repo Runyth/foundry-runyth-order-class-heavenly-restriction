@@ -17,7 +17,7 @@ Subclass advancements use `ItemGrant` records with deterministic 16-character ID
 
 ## Actor class and level patch
 
-Patch 1.0.1 corrects the actor-selection regression by resolving each class Item through its public `identifier` first. It separately records:
+Patch 1.0.2 corrects the actor-selection regression by resolving each class Item through its public `identifier` first. It separately records:
 
 - Every actual class and class level for display.
 - Total character level for display.
