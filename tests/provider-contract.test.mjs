@@ -23,3 +23,9 @@ test("provider registration failures are isolated from the Foundry ready hook", 
   assert.match(main, /try\s*\{[\s\S]*api\.registerProvider/);
   assert.match(main, /catch \(error\)/);
 });
+
+test("reopening the dashboard reuses and focuses the rendered ApplicationV2 instance", () => {
+  assert.match(main, /if \(dashboard\.rendered\)/);
+  assert.match(main, /dashboard\.bringToFront\(\)/);
+  assert.match(main, /dashboard \?\?= new HeavenlyRestrictionDashboard\(\)/);
+});
