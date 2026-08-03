@@ -45,20 +45,8 @@
             <summary><i class="fa-solid fa-sitemap"></i> <span data-selected-actor-label>{{#if selectedActorId}}{{selectedActorLabel}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorPlaceholder"}}{{/if}}</span></summary>
             <div class="rohr-picker-menu">
               <input name="actorPickerSearch" type="search" autocomplete="off" placeholder="{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorSearch"}}">
-              <div class="rohr-picker-tree" role="listbox" aria-label="{{localize "runyth-order-class-heavenly-restriction.Dashboard.Actor"}}">
-                {{#each actorPickerRows}}
-                  {{#if isFolder}}
-                    <div class="rohr-picker-folder" style="--rohr-depth: {{depth}}"><i class="fa-solid fa-folder"></i> {{name}}</div>
-                  {{else}}
-                    <label class="rohr-picker-actor" style="--rohr-depth: {{depth}}" data-actor-search="{{name}} {{classSummary}}">
-                      <input type="radio" name="hierarchicalActorId" value="{{id}}" data-actor-label="{{name}} · {{classSummary}}" {{#if selected}}checked{{/if}}>
-                      <span><strong>{{name}}</strong><small>{{classSummary}} · {{localize "runyth-order-class-heavenly-restriction.Dashboard.CharacterLevel"}} {{totalLevel}} · {{#if installed}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Installed"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.NotInstalled"}}{{/if}}</small></span>
-                    </label>
-                  {{/if}}
-                {{/each}}
-                {{#unless actors.length}}
-                  <p class="rohr-picker-empty">{{localize "runyth-order-class-heavenly-restriction.Dashboard.NoSelectableActors"}}</p>
-                {{/unless}}
+              <div class="rohr-picker-tree" data-actor-picker-tree role="listbox" aria-label="{{localize "runyth-order-class-heavenly-restriction.Dashboard.Actor"}}" aria-busy="false">
+                <p class="rohr-picker-empty">{{localize "runyth-order-class-heavenly-restriction.Dashboard.OpenPickerToLoad"}}</p>
               </div>
             </div>
           </details>

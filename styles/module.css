@@ -291,3 +291,22 @@
 .rohr-setting-disabled {
   opacity: 0.55;
 }
+
+/* Keep large actor trees out of the dashboard's resize layout until opened. */
+.rohr-hierarchical-picker:not([open]) .rohr-picker-menu {
+  display: none;
+}
+
+.rohr-picker-tree {
+  contain: layout paint style;
+}
+
+.rohr-picker-folder,
+.rohr-picker-actor {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3rem;
+}
+
+.rohr-panel {
+  contain: layout style;
+}

@@ -147,5 +147,7 @@
       "UseResources": "Proficiency Bonus uses refresh on a Long Rest. “Reset Long-Rest Resources” is available for correction or manual workflows.",
       "UseArcaneVoid": "Arcane Void automatically blocks spells, Spell Scrolls, and explicitly Spellcaster-gated activities for installed actors. Contextual tabletop rulings remain with the Game Master."
     }
-  }
+  },
+  "runyth-order-class-heavenly-restriction.Dashboard.LoadingActors": "Loading actors…",
+  "runyth-order-class-heavenly-restriction.Dashboard.OpenPickerToLoad": "Open the picker to load selectable actors."
 }
