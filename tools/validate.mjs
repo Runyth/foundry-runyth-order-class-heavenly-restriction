@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { CONTENT_PACKAGE, validateContentPackage } from "../scripts/content.mjs";
 import { MODULE_ID, MODULE_TITLE, MODULE_VERSION } from "../scripts/constants.mjs";
-import { ROOT, fail, flattenObject, readJson } from "./common.mjs";
+import { ROOT, fail, flattenObject, listFiles, readJson, relative } from "./common.mjs";
 
 const errors = [];
 const manifest = readJson("module.json");
@@ -48,5 +48,52 @@ for (const phrase of [
   if (!source.includes(phrase)) errors.push(`Source-fidelity phrase missing: ${phrase}`);
 }
 
+const requiredDocumentation = [
+  "README.md",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "docs/ARCHITECTURE.md",
+  "docs/COMPATIBILITY.md",
+  "docs/CONTENT_MAPPING.md",
+  "docs/INSTALLATION.md",
+  "docs/LOCALISATION.md",
+  "docs/MANUAL_SMOKE_TEST.md",
+  "docs/RELEASE_PROCESS.md",
+  "audit/FOUNDRY_V13_AUDIT.md",
+  "audit/QUALITY_GATE_REPORT.md",
+  "reports/INCREMENTAL_BEST_PRACTICE_CHANGELOG.md",
+  "source/SOURCE_SPECIFICATION.md"
+];
+for (const required of requiredDocumentation) {
+  if (!fs.existsSync(path.join(ROOT, required))) errors.push(`Required documentation is missing: ${required}`);
+}
+
+for (const markdownFile of listFiles(".", (file) => file.endsWith(".md"))) {
+  const markdown = fs.readFileSync(markdownFile, "utf8");
+  for (const match of markdown.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+    const target = match[1].trim().split("#", 1)[0];
+    if (!target || /^(?:https?:|mailto:)/i.test(target)) continue;
+    const resolved = path.resolve(path.dirname(markdownFile), decodeURIComponent(target));
+    if (!fs.existsSync(resolved)) {
+      errors.push(`${relative(markdownFile)} references a missing local file: ${target}`);
+    }
+  }
+}
+
+const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+if (!readme.includes(MODULE_TITLE) || !readme.includes(MODULE_VERSION)) {
+  errors.push("README release identity is incomplete.");
+}
+const changelog = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
+if (!changelog.includes(`## [${MODULE_VERSION}] - 2026-08-03`)) {
+  errors.push("CHANGELOG does not contain the current dated release section.");
+}
+const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+if (!ci.includes("- master") || ci.includes("- main")) errors.push("CI must target master and must not target main.");
+if (packageJson.scripts?.["package:release"] !== "node tools/package-release.mjs") {
+  errors.push("Reproducible release packaging script is not registered.");
+}
+
 fail(errors, "Validation gate failed:");
-if (!errors.length) console.log(`Validation gate passed: manifest, localisation, content, and dependency contracts are valid.`);
+if (!errors.length) console.log(`Validation gate passed: manifest, localisation, content, documentation, and dependency contracts are valid.`);

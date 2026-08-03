@@ -56,17 +56,39 @@ function zipDirectory(parent, directoryName, archive) {
   run("zip", ["-q", "-X", "-r", archive, directoryName], { cwd: parent });
 }
 
-function verifyArchive(archive, expectedRoot) {
+function verifyArchive(archive, expectedRoot, { required = [], forbidden = [] } = {}) {
   const listing = run("unzip", ["-Z1", archive], { capture: true });
   const entries = listing.trim().split("\n").filter(Boolean);
   if (!entries.length || entries.some((entry) => !entry.startsWith(`${expectedRoot}/`))) {
     throw new Error(`${path.basename(archive)} has an invalid top-level layout.`);
   }
+  for (const requiredEntry of required) {
+    if (!entries.includes(`${expectedRoot}/${requiredEntry}`)) {
+      throw new Error(`${path.basename(archive)} is missing ${requiredEntry}.`);
+    }
+  }
+  for (const forbiddenEntry of forbidden) {
+    if (entries.some((entry) => entry.startsWith(`${expectedRoot}/${forbiddenEntry}`))) {
+      throw new Error(`${path.basename(archive)} contains forbidden content: ${forbiddenEntry}.`);
+    }
+  }
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), `${MODULE_ID}-verify-`));
   try {
     run("unzip", ["-q", archive, "-d", temporary]);
-    if (!fs.existsSync(path.join(temporary, expectedRoot))) {
+    const extractedRoot = path.join(temporary, expectedRoot);
+    if (!fs.existsSync(extractedRoot)) {
       throw new Error(`${path.basename(archive)} did not extract the expected root directory.`);
+    }
+    const pending = [extractedRoot];
+    while (pending.length) {
+      const current = pending.pop();
+      for (const directoryEntry of fs.readdirSync(current, { withFileTypes: true })) {
+        const fullPath = path.join(current, directoryEntry.name);
+        if (directoryEntry.isDirectory()) pending.push(fullPath);
+        else if (directoryEntry.isFile() && directoryEntry.name.endsWith(".json")) {
+          JSON.parse(fs.readFileSync(fullPath, "utf8"));
+        }
+      }
     }
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
@@ -102,8 +124,14 @@ try {
   if (!fs.existsSync(installerRoot)) throw new Error("The runtime build is missing after quality checks.");
   zipDirectory(path.join(ROOT, "dist"), MODULE_ID, installArchive);
 
-  writeResult("source-archive-inventory.txt", verifyArchive(sourceArchive, sourceRoot));
-  writeResult("install-archive-inventory.txt", verifyArchive(installArchive, MODULE_ID));
+  writeResult("source-archive-inventory.txt", verifyArchive(sourceArchive, sourceRoot, {
+    required: [".git/HEAD", "module.json", "package.json", "scripts/main.mjs", "tests/content.test.mjs"],
+    forbidden: ["dist/", "node_modules/", "release/", "test-results/"]
+  }));
+  writeResult("install-archive-inventory.txt", verifyArchive(installArchive, MODULE_ID, {
+    required: ["module.json", "scripts/main.mjs", "templates/dashboard.hbs", "lang/en.json"],
+    forbidden: [".git/", "tests/", "tools/", "docs/", "audit/", "reports/", "package.json"]
+  }));
   writeResult("pre-documentation-checksums.txt", [
     `${hashFile(sourceArchive)}  ${sourceArchiveName}`,
     `${hashFile(installArchive)}  ${installArchiveName}`
@@ -112,11 +140,37 @@ try {
   const documentationRoot = `${MODULE_ID}-v${MODULE_VERSION}-documentation`;
   const documentationStage = path.join(staging, documentationRoot);
   fs.mkdirSync(documentationStage, { recursive: true });
-  for (const entry of ["README.md", "CHANGELOG.md", "LICENSE", "module.json", "docs", "audit", "reports", "source", "test-results"]) {
+  for (const entry of [
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "module.json",
+    "package.json",
+    "data",
+    "lang",
+    "docs",
+    "audit",
+    "reports",
+    "source",
+    "test-results"
+  ]) {
     fs.cpSync(path.join(ROOT, entry), path.join(documentationStage, entry), { recursive: true });
   }
   zipDirectory(staging, documentationRoot, documentationArchive);
-  const documentationInventory = verifyArchive(documentationArchive, documentationRoot);
+  const documentationInventory = verifyArchive(documentationArchive, documentationRoot, {
+    required: [
+      "CHANGELOG.md",
+      "module.json",
+      "data/heavenly-restriction.json",
+      "lang/en.json",
+      "docs/INSTALLATION.md",
+      "audit/QUALITY_GATE_REPORT.md",
+      "reports/TEST_RESULTS.md",
+      "source/CANONICAL_CONTENT_PACKAGE.json",
+      "test-results/quality-gates.txt"
+    ],
+    forbidden: [".git/", "scripts/", "tools/", "tests/"]
+  });
 
   const finalChecksums = [sourceArchive, installArchive, documentationArchive]
     .map((file) => `${hashFile(file)}  ${path.basename(file)}`)
