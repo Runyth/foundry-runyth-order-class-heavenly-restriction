@@ -45,6 +45,7 @@ function configureFoundryWorld() {
     [`${MODULE_ID}.operationLog`, []]
   ]);
   globalThis.game = {
+    testMetrics: { itemCreateCalls: 0, itemCreateBatchCalls: 0, itemUpdateBatchCalls: 0 },
     version: "13.347",
     system: { id: "dnd5e", version: "5.3.3" },
     user: { id: "gm", name: "GM", isGM: true },
@@ -79,9 +80,23 @@ function configureFoundryWorld() {
       },
       Item: {
         async create(source) {
+          game.testMetrics.itemCreateCalls += 1;
           const document = mockDocument(source, `item${++sequence}`);
           game.items.push(document);
           return document;
+        },
+        async createDocuments(sources) {
+          game.testMetrics.itemCreateBatchCalls += 1;
+          return Promise.all(sources.map((source) => this.create(source)));
+        },
+        async updateDocuments(updates) {
+          game.testMetrics.itemUpdateBatchCalls += 1;
+          return Promise.all(updates.map(async (update) => {
+            const existing = game.items.find((item) => item.id === update._id);
+            const source = structuredClone(update);
+            delete source._id;
+            return existing.update(source);
+          }));
         },
         async deleteDocuments(ids) {
           game.items = game.items.filter((item) => !ids.includes(item.id));
@@ -154,11 +169,14 @@ test("world import is idempotent and records operations", async () => {
   assert.deepEqual({ created: first.created, updated: first.updated }, { created: 8, updated: 0 });
   assert.equal(game.items.length, 8);
   assert.equal(game.folders.length, 1);
+  assert.equal(game.testMetrics.itemCreateBatchCalls, 2);
+  assert.equal(game.testMetrics.itemCreateCalls, 8);
 
   const second = await importWorldContent();
   assert.deepEqual({ created: second.created, updated: second.updated }, { created: 0, updated: 8 });
   assert.equal(game.items.length, 8);
   assert.equal(game.folders.length, 1);
+  assert.equal(game.testMetrics.itemUpdateBatchCalls, 2);
   assert.equal(settings.get(`${MODULE_ID}.operationLog`).length, 2);
 });
 

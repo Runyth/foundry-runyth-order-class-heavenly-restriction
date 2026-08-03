@@ -1,0 +1,302 @@
+
+> runyth-order-class-heavenly-restriction@1.0.2 test
+> node --test --experimental-test-coverage tests/*.test.mjs
+
+TAP version 13
+# Subtest: class identity prefers the public dnd5e identifier and retains safe fallbacks
+ok 1 - class identity prefers the public dnd5e identifier and retains safe fallbacks
+  ---
+  duration_ms: 2.368313
+  type: 'test'
+  ...
+# Subtest: actor class profiles expose real classes, total level, and Fighter level
+ok 2 - actor class profiles expose real classes, total level, and Fighter level
+  ---
+  duration_ms: 33.133222
+  type: 'test'
+  ...
+# Subtest: hierarchical picker filtering supports regex, folder scope, and recursion
+ok 3 - hierarchical picker filtering supports regex, folder scope, and recursion
+  ---
+  duration_ms: 2.154069
+  type: 'test'
+  ...
+# Subtest: invalid regex is reported without crashing and a deleted folder fails closed
+ok 4 - invalid regex is reported without crashing and a deleted folder fails closed
+  ---
+  duration_ms: 1.250531
+  type: 'test'
+  ...
+# Subtest: picker rows preserve nested folder depth and root actors
+ok 5 - picker rows preserve nested folder depth and root actors
+  ---
+  duration_ms: 1.768109
+  type: 'test'
+  ...
+# Subtest: content package preserves the canonical subclass structure
+ok 6 - content package preserves the canonical subclass structure
+  ---
+  duration_ms: 14.713233
+  type: 'test'
+  ...
+# Subtest: world sources resolve subclass advancement grants
+ok 7 - world sources resolve subclass advancement grants
+  ---
+  duration_ms: 1.336371
+  type: 'test'
+  ...
+# Subtest: dashboard retains the simple selector and adds the optional hierarchical picker
+ok 8 - dashboard retains the simple selector and adds the optional hierarchical picker
+  ---
+  duration_ms: 2.408041
+  type: 'test'
+  ...
+# Subtest: getting started guidance is reachable and explains the ability choice
+ok 9 - getting started guidance is reachable and explains the ability choice
+  ---
+  duration_ms: 0.598379
+  type: 'test'
+  ...
+# Subtest: hierarchical actor rows are built lazily with delegated events and cooperative yielding
+ok 10 - hierarchical actor rows are built lazily with delegated events and cooperative yielding
+  ---
+  duration_ms: 0.265336
+  type: 'test'
+  ...
+# Subtest: export envelopes are deterministic and validated
+ok 11 - export envelopes are deterministic and validated
+  ---
+  duration_ms: 3.617935
+  type: 'test'
+  ...
+# Subtest: Fighter level and prepared proficiency are read without name-only coupling
+ok 12 - Fighter level and prepared proficiency are read without name-only coupling
+  ---
+  duration_ms: 3.765941
+  type: 'test'
+  ...
+# Subtest: Arcane Void blocks spells, scrolls, and explicit Spellcaster prerequisites
+ok 13 - Arcane Void blocks spells, scrolls, and explicit Spellcaster prerequisites
+  ---
+  duration_ms: 0.645369
+  type: 'test'
+  ...
+# Subtest: Arcane Void does not affect actors without the subclass
+ok 14 - Arcane Void does not affect actors without the subclass
+  ---
+  duration_ms: 0.226401
+  type: 'test'
+  ...
+# Subtest: actor auto-synchronisation reacts only to the Fighter class or managed subclass
+ok 15 - actor auto-synchronisation reacts only to the Fighter class or managed subclass
+  ---
+  duration_ms: 4.105454
+  type: 'test'
+  ...
+# Subtest: dashboard context reports actual class profiles and honours hierarchical filters
+ok 16 - dashboard context reports actual class profiles and honours hierarchical filters
+  ---
+  duration_ms: 6.517398
+  type: 'test'
+  ...
+# Subtest: dashboard context caches class profiles until an explicit world invalidation
+ok 17 - dashboard context caches class profiles until an explicit world invalidation
+  ---
+  duration_ms: 0.525308
+  type: 'test'
+  ...
+# Subtest: world import is idempotent and records operations
+not ok 18 - world import is idempotent and records operations
+  ---
+  duration_ms: 22.382753
+  type: 'test'
+  location: '/mnt/data/heavenly-v1.0.2-work/runyth-order-class-heavenly-restriction-v1.0.1-source/tests/foundry-workflows.test.mjs:166:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/heavenly-v1.0.2-work/runyth-order-class-heavenly-restriction-v1.0.1-source/tests/foundry-workflows.test.mjs:172:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: actor installation, level synchronisation, and uninstall are repeatable
+ok 19 - actor installation, level synchronisation, and uninstall are repeatable
+  ---
+  duration_ms: 15.914911
+  type: 'test'
+  ...
+# Subtest: feature controls enforce subclass level gates before consuming resources
+ok 20 - feature controls enforce subclass level gates before consuming resources
+  ---
+  duration_ms: 5.524106
+  type: 'test'
+  ...
+# Subtest: world mutations require a Game Master
+ok 21 - world mutations require a Game Master
+  ---
+  duration_ms: 1.641785
+  type: 'test'
+  ...
+# Subtest: feature controls require actor control and an installed feature item
+ok 22 - feature controls require actor control and an installed feature item
+  ---
+  duration_ms: 2.058167
+  type: 'test'
+  ...
+# Subtest: world import recognises canonical provenance when local content flags are absent
+ok 23 - world import recognises canonical provenance when local content flags are absent
+  ---
+  duration_ms: 9.873334
+  type: 'test'
+  ...
+# Subtest: actor synchronisation restores a missing managed subclass Item
+ok 24 - actor synchronisation restores a missing managed subclass Item
+  ---
+  duration_ms: 1.163984
+  type: 'test'
+  ...
+# Subtest: failed feature execution restores the consumed resource
+ok 25 - failed feature execution restores the consumed resource
+  ---
+  duration_ms: 1.2951
+  type: 'test'
+  ...
+# Subtest: hierarchical row construction remains near-linear for large worlds
+ok 26 - hierarchical row construction remains near-linear for large worlds
+  ---
+  duration_ms: 40.669417
+  type: 'test'
+  ...
+# Subtest: folder choice construction memoizes paths instead of recomputing them in sort comparators
+ok 27 - folder choice construction memoizes paths instead of recomputing them in sort comparators
+  ---
+  duration_ms: 13.473812
+  type: 'test'
+  ...
+# Subtest: cooperative chunk processing yields predictably and supports cancellation
+ok 28 - cooperative chunk processing yields predictably and supports cancellation
+  ---
+  duration_ms: 13.526681
+  type: 'test'
+  ...
+# Subtest: animation-frame throttling coalesces repeated search input
+ok 29 - animation-frame throttling coalesces repeated search input
+  ---
+  duration_ms: 1.004936
+  type: 'test'
+  ...
+# Subtest: Runyth Order provider descriptor satisfies API 1.0.0 validation
+ok 30 - Runyth Order provider descriptor satisfies API 1.0.0 validation
+  ---
+  duration_ms: 4.681221
+  type: 'test'
+  ...
+# Subtest: provider registration failures are isolated from the Foundry ready hook
+ok 31 - provider registration failures are isolated from the Foundry ready hook
+  ---
+  duration_ms: 0.38519
+  type: 'test'
+  ...
+# Subtest: proficiency bonus follows the 2024 level progression
+ok 32 - proficiency bonus follows the 2024 level progression
+  ---
+  duration_ms: 2.784768
+  type: 'test'
+  ...
+# Subtest: Arcane Interference DC uses proficiency and the chosen modifier
+ok 33 - Arcane Interference DC uses proficiency and the chosen modifier
+  ---
+  duration_ms: 0.364846
+  type: 'test'
+  ...
+# Subtest: resource state and feature unlocking are level-aware
+ok 34 - resource state and feature unlocking are level-aware
+  ---
+  duration_ms: 3.203161
+  type: 'test'
+  ...
+# Subtest: actor picker settings are opt-in and expose dependent filters
+ok 35 - actor picker settings are opt-in and expose dependent filters
+  ---
+  duration_ms: 24.455952
+  type: 'test'
+  ...
+# Subtest: dependent actor picker settings are disabled until the opt-in checkbox is enabled
+ok 36 - dependent actor picker settings are disabled until the opt-in checkbox is enabled
+  ---
+  duration_ms: 3.728622
+  type: 'test'
+  ...
+# Subtest: source-specific restrictions and formulas are preserved
+ok 37 - source-specific restrictions and formulas are preserved
+  ---
+  duration_ms: 1.915015
+  type: 'test'
+  ...
+# Subtest: content validation rejects incompatible and duplicate records
+ok 38 - content validation rejects incompatible and duplicate records
+  ---
+  duration_ms: 3.69178
+  type: 'test'
+  ...
+# Subtest: export validation rejects another module
+ok 39 - export validation rejects another module
+  ---
+  duration_ms: 2.418795
+  type: 'test'
+  ...
+# Subtest: resource consumption is immutable and stops at zero
+ok 40 - resource consumption is immutable and stops at zero
+  ---
+  duration_ms: 1.481411
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 39
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1235.855342
+# start of coverage report
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------
+# file                          | line % | branch % | funcs % | uncovered lines
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------
+# scripts                       |        |          |         | 
+#  actor-selection.mjs          |  97.33 |    77.78 |   96.30 | 4 51-52 102-103 224-225
+#  constants.mjs                | 100.00 |   100.00 |  100.00 | 
+#  content.mjs                  | 100.00 |    79.17 |  100.00 | 
+#  export.mjs                   | 100.00 |    75.00 |   66.67 | 
+#  logger.mjs                   |  54.55 |   100.00 |    0.00 | 3-5 9-11 14 17 20-21
+#  performance.mjs              |  60.38 |    76.47 |   57.14 | 2-9 34 37-40 46-53
+#  rules.mjs                    | 100.00 |    76.00 |  100.00 | 
+#  services                     |        |          |         | 
+#   foundry-service.mjs         |  77.82 |    78.79 |   73.21 | 69-76 162-167 170-186 189-196 199-203 303-312 344-362 372-376 387-424 533-534 552-554 557-559
+#  settings.mjs                 |  90.66 |    53.85 |   62.50 | 19-21 24-33 35-37 86
+# tests                         |        |          |         | 
+#  actor-selection.test.mjs     | 100.00 |   100.00 |  100.00 | 
+#  content.test.mjs             | 100.00 |   100.00 |  100.00 | 
+#  dashboard-contract.test.mjs  | 100.00 |   100.00 |  100.00 | 
+#  export.test.mjs              | 100.00 |   100.00 |  100.00 | 
+#  foundry-service.test.mjs     |  97.98 |    94.44 |   88.89 | 129-130 185-186
+#  foundry-workflows.test.mjs   |  94.54 |    96.49 |   91.84 | 89-90 93-99 102-103 176-180
+#  performance.test.mjs         |  99.13 |   100.00 |   94.44 | 101
+#  provider-contract.test.mjs   | 100.00 |   100.00 |  100.00 | 
+#  resources.test.mjs           | 100.00 |   100.00 |  100.00 | 
+#  settings.test.mjs            |  98.86 |    95.24 |  100.00 | 76
+#  source-fidelity.test.mjs     | 100.00 |   100.00 |  100.00 | 
+#  validation.test.mjs          | 100.00 |   100.00 |  100.00 | 
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------
+# all files                     |  91.98 |    83.97 |   86.33 | 
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------
+# end of coverage report
