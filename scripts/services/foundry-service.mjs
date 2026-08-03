@@ -1,0 +1,382 @@
+import {
+  CONTENT_FOLDER_DEFAULT,
+  MODULE_ID,
+  MODULE_VERSION,
+  SETTING_KEYS
+} from "../constants.mjs";
+import {
+  CONTENT_PACKAGE,
+  createFeatureSource,
+  createSubclassSource,
+  createWorldItemSources,
+  validateContentPackage
+} from "../content.mjs";
+import { createExportEnvelope, validateExportEnvelope } from "../export.mjs";
+import {
+  calculateProficiencyBonus,
+  computeArcaneInterferenceDc,
+  consumeResource,
+  createResourceState,
+  getUnlockedFeatureIds
+} from "../rules.mjs";
+import { logger } from "../logger.mjs";
+
+function localize(key, data = {}) {
+  return game.i18n.format(`${MODULE_ID}.${key}`, data);
+}
+
+function sourceContentId(document) {
+  return document.getFlag(MODULE_ID, "contentId") ?? document.flags?.[MODULE_ID]?.contentId ?? null;
+}
+
+function isModuleDocument(document) {
+  return document.flags?.["runyth-order"]?.source?.moduleId === MODULE_ID;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+async function appendOperation(action, details = {}) {
+  const current = game.settings.get(MODULE_ID, SETTING_KEYS.operationLog) ?? [];
+  const next = [
+    {
+      at: new Date().toISOString(),
+      userId: game.user.id,
+      userName: game.user.name,
+      action,
+      details
+    },
+    ...current
+  ].slice(0, 50);
+  await game.settings.set(MODULE_ID, SETTING_KEYS.operationLog, next);
+}
+
+export function getFighterLevel(actor) {
+  const fighter = actor?.items?.find((item) => {
+    if (item.type !== "class") return false;
+    const identifier = item.system?.identifier ?? item.name?.toLowerCase();
+    return identifier === "fighter";
+  });
+  return Number(fighter?.system?.levels ?? fighter?.system?.level ?? 0);
+}
+
+export function getActorProficiency(actor) {
+  const prepared = Number(actor?.system?.attributes?.prof);
+  return Number.isFinite(prepared) && prepared > 0
+    ? prepared
+    : calculateProficiencyBonus(getFighterLevel(actor));
+}
+
+export function isActorInstalled(actor) {
+  return actor?.getFlag(MODULE_ID, "installed") === true;
+}
+
+function getManagedWorldItems() {
+  return game.items.filter(isModuleDocument);
+}
+
+async function ensureContentFolder() {
+  const configured = game.settings.get(MODULE_ID, SETTING_KEYS.contentFolderName)?.trim();
+  const name = configured || CONTENT_FOLDER_DEFAULT;
+  const existing = game.folders.find((folder) => folder.type === "Item" && folder.name === name && !folder.folder);
+  return existing ?? Folder.create({ name, type: "Item", sorting: "a" });
+}
+
+async function upsertItem(source, existing, folderId) {
+  const prepared = { ...source, folder: folderId };
+  if (existing) {
+    await existing.update(prepared, { diff: false, recursive: false });
+    return { document: existing, created: false };
+  }
+  const document = await Item.create(prepared);
+  return { document, created: true };
+}
+
+export async function importWorldContent(contentPackage = CONTENT_PACKAGE) {
+  const validation = validateContentPackage(contentPackage);
+  if (!validation.valid) throw new Error(validation.errors.join(" "));
+
+  const folder = await ensureContentFolder();
+  const existingByContentId = new Map(getManagedWorldItems().map((item) => [sourceContentId(item), item]));
+  const itemUuidByContentId = {};
+  let created = 0;
+  let updated = 0;
+
+  for (const feature of contentPackage.subclass.features) {
+    const result = await upsertItem(createFeatureSource(feature), existingByContentId.get(feature.id), folder.id);
+    itemUuidByContentId[feature.id] = result.document.uuid;
+    if (result.created) created += 1;
+    else updated += 1;
+  }
+
+  const subclassSource = createSubclassSource(contentPackage, itemUuidByContentId);
+  const subclassResult = await upsertItem(
+    subclassSource,
+    existingByContentId.get(contentPackage.subclass.id),
+    folder.id
+  );
+  if (subclassResult.created) created += 1;
+  else updated += 1;
+
+  await appendOperation("importWorldContent", { created, updated });
+  return { created, updated, folderId: folder.id };
+}
+
+export async function deleteWorldContent() {
+  const items = getManagedWorldItems();
+  if (items.length) await Item.deleteDocuments(items.map((item) => item.id));
+  await appendOperation("deleteWorldContent", { deleted: items.length });
+  return { deleted: items.length };
+}
+
+export function createWorldExport() {
+  const envelope = createExportEnvelope(CONTENT_PACKAGE, {
+    foundryVersion: game.version,
+    systemVersion: game.system.version
+  });
+  envelope.worldState = {
+    importedItems: getManagedWorldItems().map((item) => ({
+      contentId: sourceContentId(item),
+      name: item.name,
+      uuid: item.uuid
+    })),
+    actorInstallations: game.actors
+      .filter(isActorInstalled)
+      .map((actor) => ({ actorId: actor.id, actorName: actor.name, fighterLevel: getFighterLevel(actor) }))
+  };
+  return envelope;
+}
+
+export function downloadJson(data, filename) {
+  const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: "application/json" });
+  const href = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = href;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(href);
+}
+
+export async function importExportEnvelope(envelope) {
+  const result = validateExportEnvelope(envelope);
+  if (!result.valid) throw new Error(result.errors.join(" "));
+  return importWorldContent(envelope.content);
+}
+
+function managedEmbeddedItems(actor) {
+  return actor.items.filter(isModuleDocument);
+}
+
+async function setActorInstallationFlags(actor, ability, resources) {
+  await actor.update({
+    [`flags.${MODULE_ID}.installed`]: true,
+    [`flags.${MODULE_ID}.installedVersion`]: MODULE_VERSION,
+    [`flags.${MODULE_ID}.interferenceAbility`]: ability,
+    [`flags.${MODULE_ID}.resources`]: resources
+  });
+}
+
+export async function installOnActor(actor, ability = "str") {
+  if (!actor) throw new Error(localize("Errors.ActorNotFound"));
+  if (!actor.isOwner && !game.user.isGM) throw new Error(localize("Errors.ActorPermission"));
+  const level = getFighterLevel(actor);
+  if (level < 3) throw new Error(localize("Errors.FighterLevel", { level }));
+  if (!["str", "dex"].includes(ability)) throw new Error(localize("Errors.Ability"));
+
+  const existingIds = new Set(managedEmbeddedItems(actor).map(sourceContentId));
+  const unlockedIds = getUnlockedFeatureIds(level);
+  const sources = [];
+
+  if (!existingIds.has(CONTENT_PACKAGE.subclass.id)) {
+    const subclass = createSubclassSource(CONTENT_PACKAGE, {});
+    subclass.system.advancement = [];
+    sources.push(subclass);
+  }
+
+  for (const featureData of CONTENT_PACKAGE.subclass.features) {
+    if (unlockedIds.includes(featureData.id) && !existingIds.has(featureData.id)) {
+      sources.push(createFeatureSource(featureData));
+    }
+  }
+
+  if (sources.length) await actor.createEmbeddedDocuments("Item", sources);
+  const proficiency = getActorProficiency(actor);
+  const currentResources = actor.getFlag(MODULE_ID, "resources");
+  await setActorInstallationFlags(actor, ability, currentResources ?? createResourceState(proficiency));
+  await syncActorFeatures(actor);
+  await appendOperation("installOnActor", { actorId: actor.id, actorName: actor.name, ability });
+  return { actorId: actor.id, created: sources.length, level };
+}
+
+export async function syncActorFeatures(actor) {
+  if (!isActorInstalled(actor)) return { created: 0, deleted: 0 };
+  const level = getFighterLevel(actor);
+  const unlockedIds = new Set(getUnlockedFeatureIds(level));
+  const managed = managedEmbeddedItems(actor);
+  const existingIds = new Set(managed.map(sourceContentId));
+  const createSources = [];
+
+  for (const featureData of CONTENT_PACKAGE.subclass.features) {
+    if (unlockedIds.has(featureData.id) && !existingIds.has(featureData.id)) {
+      createSources.push(createFeatureSource(featureData));
+    }
+  }
+
+  const deleteIds = managed
+    .filter((item) => {
+      const id = sourceContentId(item);
+      return id !== CONTENT_PACKAGE.subclass.id && !unlockedIds.has(id);
+    })
+    .map((item) => item.id);
+
+  if (createSources.length) await actor.createEmbeddedDocuments("Item", createSources);
+  if (deleteIds.length) await actor.deleteEmbeddedDocuments("Item", deleteIds);
+
+  const proficiency = getActorProficiency(actor);
+  const resources = actor.getFlag(MODULE_ID, "resources") ?? createResourceState(proficiency);
+  for (const key of ["arcaneInterference", "perfectParry"]) {
+    resources[key].max = proficiency;
+    resources[key].value = Math.min(resources[key].value, proficiency);
+  }
+  await actor.setFlag(MODULE_ID, "resources", resources);
+  return { created: createSources.length, deleted: deleteIds.length };
+}
+
+export async function uninstallFromActor(actor) {
+  if (!actor) throw new Error(localize("Errors.ActorNotFound"));
+  const items = managedEmbeddedItems(actor);
+  if (items.length) await actor.deleteEmbeddedDocuments("Item", items.map((item) => item.id));
+  const effects = actor.effects.filter((effect) => effect.getFlag(MODULE_ID, "absoluteRestriction") === true);
+  if (effects.length) await actor.deleteEmbeddedDocuments("ActiveEffect", effects.map((effect) => effect.id));
+  await actor.update({ [`flags.-=${MODULE_ID}`]: null });
+  await appendOperation("uninstallFromActor", { actorId: actor.id, actorName: actor.name });
+  return { deletedItems: items.length, deletedEffects: effects.length };
+}
+
+export async function resetActorResources(actor) {
+  if (!isActorInstalled(actor)) return false;
+  await actor.setFlag(MODULE_ID, "resources", createResourceState(getActorProficiency(actor)));
+  logger.debug("Reset resources", actor.name);
+  return true;
+}
+
+async function consumeActorResource(actor, key) {
+  const state = actor.getFlag(MODULE_ID, "resources") ?? createResourceState(getActorProficiency(actor));
+  const result = consumeResource(state, key);
+  if (!result.consumed) throw new Error(localize("Errors.NoUses"));
+  await actor.setFlag(MODULE_ID, "resources", result.state);
+  return result.state[key];
+}
+
+export async function useArcaneInterference(actor) {
+  const remaining = await consumeActorResource(actor, "arcaneInterference");
+  const ability = actor.getFlag(MODULE_ID, "interferenceAbility") ?? "str";
+  const modifier = Number(actor.system?.abilities?.[ability]?.mod ?? 0);
+  const proficiency = getActorProficiency(actor);
+  const dc = computeArcaneInterferenceDc(proficiency, modifier);
+  const content = `<section class="rohr-chat-card"><h3>${escapeHtml(localize("Features.ArcaneInterference"))}</h3><p>${escapeHtml(localize("Chat.ArcaneInterference", { dc, proficiency }))}</p><p>${escapeHtml(localize("Chat.RemainingUses", { value: remaining.value, max: remaining.max }))}</p></section>`;
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content,
+    flags: { [MODULE_ID]: { feature: "arcane-interference", dc } }
+  });
+  return { dc, remaining };
+}
+
+export async function usePerfectParry(actor) {
+  const remaining = await consumeActorResource(actor, "perfectParry");
+  const rollData = actor.getRollData();
+  const roll = await new Roll("1d10 + @prof + @abilities.str.mod", rollData).evaluate();
+  await roll.toMessage({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    flavor: localize("Chat.PerfectParry", { actor: actor.name })
+  });
+  return { total: roll.total, remaining };
+}
+
+export async function activateAbsoluteRestriction(actor) {
+  const remaining = await consumeActorResource(actor, "absoluteRestriction");
+  const existing = actor.effects.find((effect) => effect.getFlag(MODULE_ID, "absoluteRestriction") === true);
+  if (existing) await existing.delete();
+  const effect = await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: localize("Features.AbsoluteRestriction"),
+    img: "icons/magic/control/buff-strength-muscle-damage-orange.webp",
+    origin: actor.uuid,
+    disabled: false,
+    duration: { seconds: 60, rounds: 10 },
+    changes: ["walk", "climb", "fly", "swim", "burrow"].map((type) => ({
+      key: `system.attributes.movement.${type}`,
+      mode: 1,
+      value: "2",
+      priority: 20
+    })),
+    flags: {
+      [MODULE_ID]: { absoluteRestriction: true },
+      "runyth-order": {
+        source: {
+          moduleId: MODULE_ID,
+          providerId: MODULE_ID,
+          version: MODULE_VERSION,
+          schemaVersion: 1,
+          contentId: "absolute-restriction-effect"
+        }
+      }
+    }
+  }]);
+  const content = `<section class="rohr-chat-card"><h3>${escapeHtml(localize("Features.AbsoluteRestriction"))}</h3><p>${escapeHtml(localize("Chat.AbsoluteRestriction"))}</p><p>${escapeHtml(localize("Chat.RemainingUses", { value: remaining.value, max: remaining.max }))}</p></section>`;
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content });
+  return { effect: effect[0], remaining };
+}
+
+export function getDashboardContext() {
+  const actors = game.actors
+    .filter((actor) => actor.type === "character" && (actor.isOwner || game.user.isGM))
+    .map((actor) => ({
+      id: actor.id,
+      name: actor.name,
+      fighterLevel: getFighterLevel(actor),
+      installed: isActorInstalled(actor)
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
+  const managed = getManagedWorldItems();
+  return {
+    actors,
+    importedCount: managed.length,
+    expectedCount: 8,
+    worldContentComplete: managed.length === 8,
+    foundryVersion: game.version,
+    systemVersion: game.system.version,
+    coreActive: game.modules.get("runyth-order")?.active === true,
+    operationLog: game.settings.get(MODULE_ID, SETTING_KEYS.operationLog) ?? []
+  };
+}
+
+export function getActorById(actorId) {
+  return game.actors.get(actorId) ?? null;
+}
+
+export function isBlockedArcaneUse(activity) {
+  const item = activity?.item;
+  const actor = item?.actor ?? item?.parent;
+  if (!actor || !isActorInstalled(actor)) return false;
+  if (item.type === "spell") return true;
+  if (item.type === "consumable" && item.system?.type?.value === "scroll") return true;
+  const requirements = String(item.system?.requirements ?? item.system?.prerequisites?.value ?? "").toLowerCase();
+  return requirements.includes("spellcaster");
+}
+
+export async function handleLongRest(actor, result) {
+  const isLongRest = result?.longRest === true || result?.type === "long" || result?.restType === "long";
+  if (isLongRest) await resetActorResources(actor);
+}
+
+export function getContentSourcesForAudit() {
+  const uuids = Object.fromEntries(CONTENT_PACKAGE.subclass.features.map((feature) => [feature.id, `Item.${feature.id}`]));
+  return createWorldItemSources(CONTENT_PACKAGE, uuids);
+}

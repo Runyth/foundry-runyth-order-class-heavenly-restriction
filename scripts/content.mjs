@@ -143,7 +143,7 @@ export const CONTENT_PACKAGE = Object.freeze({
   })
 });
 
-function createFeatureSource(featureData) {
+export function createFeatureSource(featureData) {
   return {
     name: featureData.name,
     type: "feat",
@@ -191,7 +191,7 @@ function createAdvancement(features, itemUuidByContentId) {
   }));
 }
 
-function createSubclassSource(contentPackage, itemUuidByContentId) {
+export function createSubclassSource(contentPackage, itemUuidByContentId) {
   const subclass = contentPackage.subclass;
   return {
     name: subclass.name,

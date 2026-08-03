@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "moduleId": "runyth-order-class-heavenly-restriction",
+  "subclassId": "heavenly-restriction",
+  "classIdentifier": "fighter",
+  "rules": "2024",
+  "featureLevels": {
+    "arcane-void": 3,
+    "superhuman-physique": 3,
+    "arcane-interference": 3,
+    "arcane-rejection": 7,
+    "perfect-parry": 10,
+    "heavenly-awareness": 15,
+    "absolute-restriction": 18
+  }
+}

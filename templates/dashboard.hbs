@@ -1,0 +1,88 @@
+<div class="rohr-dashboard">
+  <header class="rohr-hero">
+    <div>
+      <h1>{{localize "runyth-order-class-heavenly-restriction.Dashboard.Title"}}</h1>
+      <p>{{localize "runyth-order-class-heavenly-restriction.Dashboard.Subtitle"}}</p>
+    </div>
+    <span class="rohr-version">v{{version}}</span>
+  </header>
+
+  <section class="rohr-panel">
+    <h2><i class="fa-solid fa-heart-pulse"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Health"}}</h2>
+    <div class="rohr-status-grid">
+      <div><strong>{{localize "runyth-order-class-heavenly-restriction.Dashboard.Foundry"}}</strong><span>{{foundryVersion}}</span></div>
+      <div><strong>{{localize "runyth-order-class-heavenly-restriction.Dashboard.System"}}</strong><span>{{systemVersion}}</span></div>
+      <div><strong>{{localize "runyth-order-class-heavenly-restriction.Dashboard.Core"}}</strong><span>{{#if coreActive}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Active"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Inactive"}}{{/if}}</span></div>
+      <div><strong>{{localize "runyth-order-class-heavenly-restriction.Dashboard.Imported"}}</strong><span>{{importedCount}} / {{expectedCount}} · {{#if worldContentComplete}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Complete"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Incomplete"}}{{/if}}</span></div>
+    </div>
+  </section>
+
+  <section class="rohr-panel">
+    <h2><i class="fa-solid fa-box-archive"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Content"}}</h2>
+    <div class="rohr-actions">
+      <button type="button" data-action="importWorld"><i class="fa-solid fa-file-import"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.ImportWorld"}}</button>
+      <button type="button" data-action="exportWorld"><i class="fa-solid fa-file-export"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.ExportWorld"}}</button>
+      <button type="button" class="danger" data-action="deleteWorld"><i class="fa-solid fa-trash"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.DeleteWorld"}}</button>
+    </div>
+    <div class="form-group rohr-file-import">
+      <label for="rohr-import-file">{{localize "runyth-order-class-heavenly-restriction.Dashboard.ImportFile"}}</label>
+      <div class="form-fields">
+        <input id="rohr-import-file" name="importFile" type="file" accept="application/json,.json">
+        <button type="button" data-action="importJson"><i class="fa-solid fa-upload"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.ImportJson"}}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="rohr-panel">
+    <h2><i class="fa-solid fa-user-shield"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Actors"}}</h2>
+    <div class="rohr-actor-grid">
+      <label>{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorSearch"}}<input name="actorSearch" type="search" autocomplete="off"></label>
+      <label>{{localize "runyth-order-class-heavenly-restriction.Dashboard.Actor"}}
+        <select name="actorId">
+          <option value="">{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorPlaceholder"}}</option>
+          {{#each actors}}
+            <option value="{{id}}">{{name}} · {{localize "runyth-order-class-heavenly-restriction.Dashboard.FighterLevel"}} {{fighterLevel}} · {{#if installed}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Installed"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.NotInstalled"}}{{/if}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label>{{localize "runyth-order-class-heavenly-restriction.Dashboard.InterferenceAbility"}}
+        <select name="interferenceAbility">
+          <option value="str">{{localize "runyth-order-class-heavenly-restriction.Dashboard.Strength"}}</option>
+          <option value="dex">{{localize "runyth-order-class-heavenly-restriction.Dashboard.Dexterity"}}</option>
+        </select>
+      </label>
+    </div>
+    <div class="rohr-actions">
+      <button type="button" data-action="installActor"><i class="fa-solid fa-user-plus"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Install"}}</button>
+      <button type="button" data-action="syncActor"><i class="fa-solid fa-arrows-rotate"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Sync"}}</button>
+      <button type="button" data-action="resetActor"><i class="fa-solid fa-bed"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.ResetResources"}}</button>
+      <button type="button" class="danger" data-action="uninstallActor"><i class="fa-solid fa-user-minus"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Uninstall"}}</button>
+    </div>
+  </section>
+
+  <section class="rohr-panel">
+    <h2><i class="fa-solid fa-bolt"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Features"}}</h2>
+    <div class="rohr-actions rohr-feature-actions">
+      <button type="button" data-action="arcaneInterference">{{localize "runyth-order-class-heavenly-restriction.Dashboard.ArcaneInterference"}}</button>
+      <button type="button" data-action="perfectParry">{{localize "runyth-order-class-heavenly-restriction.Dashboard.PerfectParry"}}</button>
+      <button type="button" data-action="absoluteRestriction">{{localize "runyth-order-class-heavenly-restriction.Dashboard.AbsoluteRestriction"}}</button>
+    </div>
+  </section>
+
+  <section class="rohr-panel rohr-log-panel">
+    <h2><i class="fa-solid fa-list-check"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Operations"}}</h2>
+    {{#if operationLog.length}}
+      <ol class="rohr-operation-log">
+        {{#each operationLog}}
+          <li><time>{{at}}</time><strong>{{action}}</strong><span>{{userName}}</span></li>
+        {{/each}}
+      </ol>
+    {{else}}
+      <p>{{localize "runyth-order-class-heavenly-restriction.Dashboard.NoOperations"}}</p>
+    {{/if}}
+  </section>
+
+  <footer class="rohr-footer">
+    <button type="button" data-action="resetWindow"><i class="fa-solid fa-window-restore"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.ResetWindow"}}</button>
+  </footer>
+</div>
