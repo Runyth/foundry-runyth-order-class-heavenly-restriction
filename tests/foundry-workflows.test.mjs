@@ -228,3 +228,48 @@ test("feature controls require actor control and an installed feature item", asy
   actor.items = actor.items.filter((item) => item.flags?.[MODULE_ID]?.contentId !== "perfect-parry");
   await assert.rejects(() => usePerfectParry(actor), /FeatureMissing/);
 });
+
+
+test("world import recognises canonical provenance when local content flags are absent", async () => {
+  configureFoundryWorld();
+  await importWorldContent();
+  const migrated = game.items.find((item) => item.flags?.[MODULE_ID]?.contentId === "arcane-void");
+  delete migrated.flags[MODULE_ID];
+
+  const result = await importWorldContent();
+  assert.deepEqual({ created: result.created, updated: result.updated }, { created: 0, updated: 8 });
+  assert.equal(game.items.length, 8);
+});
+
+test("actor synchronisation restores a missing managed subclass Item", async () => {
+  configureFoundryWorld();
+  const actor = createActor(10);
+  game.actors.push(actor);
+  await installOnActor(actor, "str");
+  actor.items = actor.items.filter((item) => item.flags?.[MODULE_ID]?.contentId !== "heavenly-restriction");
+
+  const result = await syncActorFeatures(actor);
+  assert.deepEqual(result, { created: 1, deleted: 0 });
+  assert.equal(
+    actor.items.some((item) => item.flags?.[MODULE_ID]?.contentId === "heavenly-restriction"),
+    true
+  );
+});
+
+test("failed feature execution restores the consumed resource", async () => {
+  configureFoundryWorld();
+  const actor = createActor(10);
+  actor.getRollData = () => actor.system;
+  game.actors.push(actor);
+  await installOnActor(actor, "str");
+  globalThis.foundry.dice = {
+    Roll: class {
+      async evaluate() {
+        throw new Error("Synthetic roll failure");
+      }
+    }
+  };
+
+  await assert.rejects(() => usePerfectParry(actor), /Synthetic roll failure/);
+  assert.equal(actor.getFlag(MODULE_ID, "resources").perfectParry.value, 4);
+});

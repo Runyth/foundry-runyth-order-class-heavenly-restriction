@@ -22,6 +22,11 @@ test("Arcane Interference DC uses proficiency and the chosen modifier", () => {
 });
 
 test("resource state and feature unlocking are level-aware", () => {
+  assert.deepEqual(createResourceState(4, 2), {
+    arcaneInterference: { value: 0, max: 0 },
+    perfectParry: { value: 0, max: 0 },
+    absoluteRestriction: { value: 0, max: 0 }
+  });
   assert.deepEqual(createResourceState(4, 3), {
     arcaneInterference: { value: 4, max: 4 },
     perfectParry: { value: 0, max: 0 },
