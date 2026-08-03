@@ -18,4 +18,4 @@ GitHub Actions runs the aggregate gate on Node.js 22 and 24 for pushes and pull 
 
 ## Release status
 
-The final command output, Git history, archive inventory, and checksums are included in the documentation bundle generated for version 1.0.0.
+Version 1.0.0 completed 22 of 22 automated tests with 88.36% line, 84.43% branch, and 84.14% function coverage. The final command output, Git history, archive inventory, and checksums are included in the documentation bundle.

@@ -1,16 +1,54 @@
 # Test Results
 
-Final machine-generated command output is stored in the `test-results` directory of the documentation archive.
+## Final automated result
 
-## Expected release result
+| Metric | Result |
+|---|---:|
+| Test files | 7 |
+| Tests | 22 |
+| Passed | 22 |
+| Failed | 0 |
+| Overall line coverage | 88.36% |
+| Overall branch coverage | 84.43% |
+| Overall function coverage | 84.14% |
+| Runtime modules scanned | 9 |
+| Formatting/validation files scanned | 63 |
 
-- Formatting gate: pass.
-- Node test suite: pass.
-- Manifest/content/localisation validation: pass.
-- Static API and security audit: pass.
-- Runtime build: pass.
-- Installer purity verification: pass.
-- Archive inventory and extraction verification: pass.
-- JSON parse verification: pass.
+## Quality gates
 
-The final test count, coverage table, Git revision, runtime versions, and checksums are generated during release packaging and included beside this report.
+| Gate | Result |
+|---|---|
+| Formatting | Pass |
+| Unit and integration tests | Pass |
+| Source-fidelity tests | Pass |
+| Permission and feature-gate tests | Pass |
+| Migration and transactional rollback tests | Pass |
+| Manifest, content, localisation, documentation, and dependency validation | Pass |
+| Deprecated/private API and security audit | Pass |
+| Runtime build | Pass |
+| Installer purity | Pass |
+| Source archive structure and extraction | Pass |
+| Installer archive structure and extraction | Pass |
+| Documentation archive structure and extraction | Pass |
+| Archived JSON parsing | Pass |
+
+## Environment
+
+The final local release run used Node.js 22.16.0 and npm 10.9.2. GitHub Actions independently defines quality runs for Node.js 22 and 24.
+
+## Evidence files
+
+The documentation archive includes:
+
+- `test-results/quality-gates.txt`
+- `test-results/environment.txt`
+- `test-results/git-status.txt`
+- `test-results/git-history.txt`
+- `test-results/git-revision.txt`
+- `test-results/source-archive-inventory.txt`
+- `test-results/install-archive-inventory.txt`
+- `test-results/pre-documentation-checksums.txt`
+
+## Verification boundary
+
+A licensed Foundry VTT browser runtime was not available in the build container. The release therefore distinguishes automated API/schema verification from the included live manual smoke-test protocol.
