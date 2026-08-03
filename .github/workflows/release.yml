@@ -12,8 +12,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out complete repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Configure Node.js
         uses: actions/setup-node@v4
         with:
@@ -21,15 +23,13 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Verify release
-        run: npm run check
-      - name: Package module
-        run: |
-          cd dist
-          zip -X -r ../runyth-order-class-heavenly-restriction-${{ github.ref_name }}.zip runyth-order-class-heavenly-restriction
+      - name: Build and verify all release archives
+        run: npm run package:release
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            runyth-order-class-heavenly-restriction-${{ github.ref_name }}.zip
             module.json
+            release/*.zip
+            release/SHA256SUMS.txt
+            release/release-metadata.json
