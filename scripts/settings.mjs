@@ -3,6 +3,86 @@ import {
   MODULE_ID,
   SETTING_KEYS
 } from "./constants.mjs";
+import { createActorFolderChoices } from "./actor-selection.mjs";
+
+function actorFolderChoices() {
+  const label = game.i18n?.localize?.(`${MODULE_ID}.Settings.ActorFolder.All`) ?? "All Actor Folders";
+  return createActorFolderChoices(game.folders ?? [], label);
+}
+
+export function refreshActorFolderChoices() {
+  const setting = game.settings.settings?.get(`${MODULE_ID}.${SETTING_KEYS.actorFolderId}`);
+  if (setting) setting.choices = actorFolderChoices();
+}
+
+function registerActorPickerSettings() {
+  game.settings.register(MODULE_ID, SETTING_KEYS.hierarchicalActorPicker, {
+    name: `${MODULE_ID}.Settings.HierarchicalActorPicker.Name`,
+    hint: `${MODULE_ID}.Settings.HierarchicalActorPicker.Hint`,
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.actorNameRegex, {
+    name: `${MODULE_ID}.Settings.ActorNameRegex.Name`,
+    hint: `${MODULE_ID}.Settings.ActorNameRegex.Hint`,
+    scope: "world",
+    config: true,
+    type: String,
+    default: ""
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.actorFolderId, {
+    name: `${MODULE_ID}.Settings.ActorFolder.Name`,
+    hint: `${MODULE_ID}.Settings.ActorFolder.Hint`,
+    scope: "world",
+    config: true,
+    type: String,
+    choices: actorFolderChoices(),
+    default: ""
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.actorFolderRecursive, {
+    name: `${MODULE_ID}.Settings.ActorFolderRecursive.Name`,
+    hint: `${MODULE_ID}.Settings.ActorFolderRecursive.Hint`,
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+}
+
+export function configureActorPickerSettingsUi(app, renderedElement) {
+  const root = renderedElement?.querySelector
+    ? renderedElement
+    : renderedElement?.[0]?.querySelector
+      ? renderedElement[0]
+      : app?.element;
+  if (!root?.querySelector) return;
+
+  const toggle = root.querySelector(`[name="${MODULE_ID}.${SETTING_KEYS.hierarchicalActorPicker}"]`);
+  if (!toggle) return;
+  const dependentKeys = [
+    SETTING_KEYS.actorNameRegex,
+    SETTING_KEYS.actorFolderId,
+    SETTING_KEYS.actorFolderRecursive
+  ];
+  const update = () => {
+    const enabled = toggle.checked === true;
+    for (const key of dependentKeys) {
+      const input = root.querySelector(`[name="${MODULE_ID}.${key}"]`);
+      if (!input) continue;
+      input.disabled = !enabled;
+      const group = input.closest?.(".form-group");
+      group?.classList.toggle("rohr-setting-disabled", !enabled);
+      group?.setAttribute("aria-disabled", String(!enabled));
+    }
+  };
+  toggle.addEventListener("change", update);
+  update();
+}
 
 export function registerSettings(DashboardClass) {
   game.settings.registerMenu(MODULE_ID, "dashboard", {
@@ -49,6 +129,8 @@ export function registerSettings(DashboardClass) {
     type: Boolean,
     default: true
   });
+
+  registerActorPickerSettings();
 
   game.settings.register(MODULE_ID, SETTING_KEYS.debugLogging, {
     name: `${MODULE_ID}.Settings.Debug.Name`,
