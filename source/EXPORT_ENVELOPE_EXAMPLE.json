@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "exportedAt": "2026-08-03T00:00:00.000Z",
+  "exportedAt": "2026-08-03T18:15:00.000Z",
   "module": {
     "id": "runyth-order-class-heavenly-restriction",
     "title": "Runyth Order: Class Heavenly Restriction",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "environment": {
-    "foundryVersion": "13",
+    "foundryVersion": "13.350",
     "systemId": "dnd5e",
-    "systemVersion": "5.3.0"
+    "systemVersion": "5.3.3"
   },
   "content": {
     "schemaVersion": 1,
     "module": {
       "id": "runyth-order-class-heavenly-restriction",
       "title": "Runyth Order: Class Heavenly Restriction",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     "subclass": {
       "id": "heavenly-restriction",
@@ -75,7 +75,7 @@
                   "source": {
                     "moduleId": "runyth-order-class-heavenly-restriction",
                     "providerId": "runyth-order-class-heavenly-restriction",
-                    "version": "1.0.0",
+                    "version": "1.0.1",
                     "schemaVersion": 1,
                     "contentId": "superhuman-physique-effect"
                   }
@@ -151,7 +151,7 @@
                   "source": {
                     "moduleId": "runyth-order-class-heavenly-restriction",
                     "providerId": "runyth-order-class-heavenly-restriction",
-                    "version": "1.0.0",
+                    "version": "1.0.1",
                     "schemaVersion": 1,
                     "contentId": "heavenly-awareness-effect"
                   }

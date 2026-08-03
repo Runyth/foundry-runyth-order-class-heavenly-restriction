@@ -8,7 +8,7 @@ test("export envelopes are deterministic and validated", () => {
   const envelope = createExportEnvelope(CONTENT_PACKAGE, {
     exportedAt: "2026-08-03T17:18:00.000Z",
     foundryVersion: "13.347",
-    systemVersion: "5.3.0"
+    systemVersion: "5.3.3"
   });
 
   assert.equal(envelope.schemaVersion, 1);

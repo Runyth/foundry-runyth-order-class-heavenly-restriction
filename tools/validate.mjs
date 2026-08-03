@@ -16,7 +16,12 @@ if (manifest.title !== MODULE_TITLE) errors.push("module.json title does not mat
 if (manifest.version !== MODULE_VERSION || packageJson.version !== MODULE_VERSION) errors.push("Version values are not aligned.");
 if (manifest.compatibility?.minimum !== "13" || manifest.compatibility?.maximum !== "13") errors.push("Foundry compatibility must be v13-only.");
 const dnd5e = manifest.relationships?.systems?.find((entry) => entry.id === "dnd5e");
-if (!dnd5e || dnd5e.compatibility?.minimum !== "5.2.0") errors.push("D&D 5e 5.2+ system relationship is missing.");
+if (!dnd5e
+  || dnd5e.compatibility?.minimum !== "5.2.0"
+  || dnd5e.compatibility?.verified !== "5.3.3"
+  || dnd5e.compatibility?.maximum !== "5.3.99") {
+  errors.push("D&D 5e 5.2.0–5.3.99 relationship must be verified against 5.3.3.");
+}
 const core = manifest.relationships?.requires?.find((entry) => entry.id === "runyth-order");
 if (!core || core.compatibility?.minimum !== "1.0.3") errors.push("Runyth Order 1.0.3+ requirement is missing.");
 if (data.moduleId !== MODULE_ID || data.subclassId !== "heavenly-restriction") errors.push("Static data identity is invalid.");
@@ -24,7 +29,7 @@ if (data.moduleId !== MODULE_ID || data.subclassId !== "heavenly-restriction") e
 for (const referenced of [...manifest.esmodules, ...manifest.styles, ...manifest.languages.map((entry) => entry.path)]) {
   if (!fs.existsSync(path.join(ROOT, referenced))) errors.push(`Manifest reference does not exist: ${referenced}`);
 }
-for (const required of ["templates/dashboard.hbs", "LICENSE"]) {
+for (const required of ["templates/dashboard.hbs", "templates/getting-started.hbs", "LICENSE"]) {
   if (!fs.existsSync(path.join(ROOT, required))) errors.push(`Required runtime file does not exist: ${required}`);
 }
 
@@ -32,8 +37,10 @@ const contentResult = validateContentPackage(CONTENT_PACKAGE);
 errors.push(...contentResult.errors.map((error) => `Content: ${error}`));
 
 const localeKeys = flattenObject(locale);
-const template = fs.readFileSync(path.join(ROOT, "templates/dashboard.hbs"), "utf8");
-const templateKeys = [...template.matchAll(/localize\s+"([^"]+)"/g)].map((match) => match[1]);
+const templates = ["templates/dashboard.hbs", "templates/getting-started.hbs"]
+  .map((templatePath) => fs.readFileSync(path.join(ROOT, templatePath), "utf8"))
+  .join("\n");
+const templateKeys = [...templates.matchAll(/localize\s+"([^"]+)"/g)].map((match) => match[1]);
 for (const key of templateKeys) {
   if (!localeKeys.has(key)) errors.push(`Missing English localisation key: ${key}`);
 }

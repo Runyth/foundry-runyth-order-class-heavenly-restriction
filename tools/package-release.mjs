@@ -129,7 +129,7 @@ try {
     forbidden: ["dist/", "node_modules/", "release/", "test-results/"]
   }));
   writeResult("install-archive-inventory.txt", verifyArchive(installArchive, MODULE_ID, {
-    required: ["module.json", "scripts/main.mjs", "templates/dashboard.hbs", "lang/en.json"],
+    required: ["module.json", "scripts/main.mjs", "templates/dashboard.hbs", "templates/getting-started.hbs", "lang/en.json"],
     forbidden: [".git/", "tests/", "tools/", "docs/", "audit/", "reports/", "package.json"]
   }));
   writeResult("pre-documentation-checksums.txt", [
@@ -144,6 +144,8 @@ try {
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
+    "initial-test-failure.txt",
+    "initial-patch-test-failure.txt",
     "module.json",
     "package.json",
     "data",
@@ -160,6 +162,7 @@ try {
   const documentationInventory = verifyArchive(documentationArchive, documentationRoot, {
     required: [
       "CHANGELOG.md",
+      "initial-patch-test-failure.txt",
       "module.json",
       "data/heavenly-restriction.json",
       "lang/en.json",

@@ -46,7 +46,7 @@ function configureFoundryWorld() {
   ]);
   globalThis.game = {
     version: "13.347",
-    system: { id: "dnd5e", version: "5.3.0" },
+    system: { id: "dnd5e", version: "5.3.3" },
     user: { id: "gm", name: "GM", isGM: true },
     items: [],
     folders: [],
