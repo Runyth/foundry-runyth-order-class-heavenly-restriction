@@ -11,7 +11,8 @@ test("dashboard retains the simple selector and adds the optional hierarchical p
   assert.match(dashboard, /name="actorSearch"/);
   assert.match(dashboard, /rohr-hierarchical-picker/);
   assert.match(dashboard, /name="actorPickerSearch"/);
-  assert.match(dashboard, /name="hierarchicalActorId"/);
+  assert.doesNotMatch(dashboard, /#each actorPickerRows/);
+  assert.match(dashboard, /data-actor-picker-tree/);
   assert.match(dashboard, /classSummary/);
   assert.doesNotMatch(dashboard, /Fighter level.*fighterLevel/);
 });
@@ -22,4 +23,13 @@ test("getting started guidance is reachable and explains the ability choice", ()
   assert.match(gettingStarted, /AbilityFormula/);
   assert.match(gettingStarted, /StrengthExplanation/);
   assert.match(gettingStarted, /DexterityExplanation/);
+});
+
+
+test("hierarchical actor rows are built lazily with delegated events and cooperative yielding", () => {
+  assert.match(controller, /getDashboardContext\(\{ includeActorPickerRows: false \}\)/);
+  assert.match(controller, /getDashboardActorPickerRows/);
+  assert.match(controller, /forEachChunked/);
+  assert.match(controller, /data-actor-picker-tree/);
+  assert.doesNotMatch(controller, /querySelectorAll\(\"\[name='hierarchicalActorId'\]\"\)/);
 });
