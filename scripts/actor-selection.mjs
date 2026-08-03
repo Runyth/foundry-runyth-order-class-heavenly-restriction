@@ -24,6 +24,24 @@ function sortByName(entries, locale = "en") {
   return [...entries].sort((a, b) => String(a.name).localeCompare(String(b.name), locale));
 }
 
+function createActorFolderIndex(folders) {
+  const actorFolders = [];
+  const byId = new Map();
+  const childrenByParent = new Map();
+
+  for (const folder of toArray(folders)) {
+    if (folder?.type !== "Actor") continue;
+    actorFolders.push(folder);
+    byId.set(folder.id, folder);
+    const parentId = folderId(folder);
+    const children = childrenByParent.get(parentId) ?? [];
+    children.push(folder);
+    childrenByParent.set(parentId, children);
+  }
+
+  return { actorFolders, byId, childrenByParent };
+}
+
 export function getClassIdentifier(item) {
   if (!item || item.type !== "class") return "";
   let publicIdentifier = "";
@@ -67,17 +85,15 @@ export function getActorClassProfile(actor) {
 }
 
 export function getDescendantFolderIds(folders, rootFolderId) {
-  const actorFolders = toArray(folders).filter((folder) => folder?.type === "Actor");
+  const { childrenByParent } = createActorFolderIndex(folders);
   const descendants = new Set([rootFolderId]);
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const folder of actorFolders) {
-      if (descendants.has(folder.id)) continue;
-      if (descendants.has(folderId(folder))) {
-        descendants.add(folder.id);
-        changed = true;
-      }
+  const pending = [rootFolderId];
+  while (pending.length) {
+    const current = pending.pop();
+    for (const child of childrenByParent.get(current) ?? []) {
+      if (descendants.has(child.id)) continue;
+      descendants.add(child.id);
+      pending.push(child.id);
     }
   }
   return descendants;
@@ -87,18 +103,17 @@ export function filterActorsForPicker(actors, folders, options = {}) {
   const folderIdFilter = String(options.folderId ?? "").trim();
   const recursive = options.recursive !== false;
   const nameRegex = String(options.nameRegex ?? "").trim();
-  const actorFolders = toArray(folders).filter((folder) => folder?.type === "Actor");
+  const folderIndex = createActorFolderIndex(folders);
   let allowedFolderIds = null;
   let folderMissing = false;
 
   if (folderIdFilter) {
-    const selectedFolderExists = actorFolders.some((folder) => folder.id === folderIdFilter);
-    if (!selectedFolderExists) {
+    if (!folderIndex.byId.has(folderIdFilter)) {
       allowedFolderIds = new Set();
       folderMissing = true;
     } else {
       allowedFolderIds = recursive
-        ? getDescendantFolderIds(actorFolders, folderIdFilter)
+        ? getDescendantFolderIds(folderIndex.actorFolders, folderIdFilter)
         : new Set([folderIdFilter]);
     }
   }
@@ -130,22 +145,15 @@ export function filterActorsForPicker(actors, folders, options = {}) {
 export function buildActorPickerRows(actors, folders, options = {}) {
   const locale = options.locale ?? "en";
   const rootFolderId = String(options.rootFolderId ?? "").trim();
-  const actorFolders = toArray(folders).filter((folder) => folder?.type === "Actor");
+  const { byId, childrenByParent } = createActorFolderIndex(folders);
   const visibleActors = toArray(actors);
   const actorsByFolder = new Map();
+
   for (const actor of visibleActors) {
     const id = folderId(actor);
     const entries = actorsByFolder.get(id) ?? [];
     entries.push(actor);
     actorsByFolder.set(id, entries);
-  }
-
-  const childrenByFolder = new Map();
-  for (const folder of actorFolders) {
-    const parentId = folderId(folder);
-    const entries = childrenByFolder.get(parentId) ?? [];
-    entries.push(folder);
-    childrenByFolder.set(parentId, entries);
   }
 
   const visibleFolderIds = new Set();
@@ -155,68 +163,96 @@ export function buildActorPickerRows(actors, folders, options = {}) {
     while (currentId && !visited.has(currentId)) {
       visited.add(currentId);
       visibleFolderIds.add(currentId);
-      currentId = folderId(actorFolders.find((folder) => folder.id === currentId));
+      currentId = folderId(byId.get(currentId));
     }
   }
 
   const rows = [];
-  const appendActor = (actor, depth) => {
-    const profile = getActorClassProfile(actor);
-    rows.push({
-      type: "actor",
-      id: actor.id,
-      name: actor.name,
-      depth,
-      ...profile
-    });
-  };
-  const appendFolder = (folder, depth) => {
-    if (!visibleFolderIds.has(folder.id)) return;
-    rows.push({ type: "folder", id: folder.id, name: folder.name, depth });
-    for (const actor of sortByName(actorsByFolder.get(folder.id) ?? [], locale)) appendActor(actor, depth + 1);
-    for (const child of sortByName(childrenByFolder.get(folder.id) ?? [], locale)) appendFolder(child, depth + 1);
+  const actorRow = (actor, depth) => ({
+    type: "actor",
+    id: actor.id,
+    name: actor.name,
+    depth,
+    ...getActorClassProfile(actor)
+  });
+
+  const appendFolderTree = (rootFolder, initialDepth) => {
+    const stack = [{ folder: rootFolder, depth: initialDepth, stage: 0 }];
+    while (stack.length) {
+      const current = stack.pop();
+      if (current.stage === 0) {
+        if (!visibleFolderIds.has(current.folder.id)) continue;
+        rows.push({
+          type: "folder",
+          id: current.folder.id,
+          name: current.folder.name,
+          depth: current.depth
+        });
+        for (const actor of sortByName(actorsByFolder.get(current.folder.id) ?? [], locale)) {
+          rows.push(actorRow(actor, current.depth + 1));
+        }
+        const children = sortByName(childrenByParent.get(current.folder.id) ?? [], locale);
+        for (let index = children.length - 1; index >= 0; index -= 1) {
+          stack.push({ folder: children[index], depth: current.depth + 1, stage: 0 });
+        }
+      }
+    }
   };
 
   if (rootFolderId) {
-    const rootFolder = actorFolders.find((folder) => folder.id === rootFolderId);
-    if (rootFolder) appendFolder(rootFolder, 0);
+    const rootFolder = byId.get(rootFolderId);
+    if (rootFolder) appendFolderTree(rootFolder, 0);
     return rows;
   }
 
-  for (const actor of sortByName(actorsByFolder.get(null) ?? [], locale)) appendActor(actor, 0);
-  for (const folder of sortByName(childrenByFolder.get(null) ?? [], locale)) appendFolder(folder, 0);
+  for (const actor of sortByName(actorsByFolder.get(null) ?? [], locale)) rows.push(actorRow(actor, 0));
+  for (const folder of sortByName(childrenByParent.get(null) ?? [], locale)) appendFolderTree(folder, 0);
   return rows;
 }
 
 export function createActorFolderChoices(folders, allFoldersLabel = "All Actor Folders") {
-  const actorFolders = toArray(folders).filter((folder) => folder?.type === "Actor");
-  const byId = new Map(actorFolders.map((folder) => [folder.id, folder]));
-  const depthFor = (folder) => {
+  const { actorFolders, byId } = createActorFolderIndex(folders);
+  const pathCache = new Map();
+  const depthCache = new Map();
+
+  const describe = (folder) => {
+    if (pathCache.has(folder.id)) {
+      return { path: pathCache.get(folder.id), depth: depthCache.get(folder.id) };
+    }
+
+    const lineage = [];
+    const visited = new Set();
+    let current = folder;
+    while (current && !visited.has(current.id) && !pathCache.has(current.id)) {
+      visited.add(current.id);
+      lineage.push(current);
+      current = byId.get(folderId(current));
+    }
+
+    let names = [];
     let depth = 0;
-    let parentId = folderId(folder);
-    const visited = new Set();
-    while (parentId && byId.has(parentId) && !visited.has(parentId)) {
-      visited.add(parentId);
+    if (current && pathCache.has(current.id)) {
+      names = pathCache.get(current.id).split(" / ");
+      depth = depthCache.get(current.id) + 1;
+    }
+
+    for (let index = lineage.length - 1; index >= 0; index -= 1) {
+      const entry = lineage[index];
+      names = [...names, entry.name];
+      pathCache.set(entry.id, names.join(" / "));
+      depthCache.set(entry.id, depth);
       depth += 1;
-      parentId = folderId(byId.get(parentId));
     }
-    return depth;
+
+    return { path: pathCache.get(folder.id), depth: depthCache.get(folder.id) };
   };
+
+  const described = actorFolders.map((folder) => ({ folder, ...describe(folder) }));
+  described.sort((a, b) => a.path.localeCompare(b.path, "en"));
+
   const choices = { "": allFoldersLabel };
-  const pathFor = (folder) => {
-    const names = [folder.name];
-    let parentId = folderId(folder);
-    const visited = new Set();
-    while (parentId && byId.has(parentId) && !visited.has(parentId)) {
-      visited.add(parentId);
-      const parent = byId.get(parentId);
-      names.unshift(parent.name);
-      parentId = folderId(parent);
-    }
-    return names.join(" / ");
-  };
-  for (const folder of [...actorFolders].sort((a, b) => pathFor(a).localeCompare(pathFor(b), "en"))) {
-    choices[folder.id] = `${"— ".repeat(depthFor(folder))}${folder.name}`;
+  for (const { folder, depth } of described) {
+    choices[folder.id] = `${"— ".repeat(depth)}${folder.name}`;
   }
   return choices;
 }
