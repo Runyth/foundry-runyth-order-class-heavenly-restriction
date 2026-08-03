@@ -203,3 +203,28 @@ test("feature controls enforce subclass level gates before consuming resources",
     absoluteRestriction: { value: 0, max: 0 }
   });
 });
+
+
+test("world mutations require a Game Master", async () => {
+  configureFoundryWorld();
+  game.user.isGM = false;
+
+  await assert.rejects(() => importWorldContent(), /GameMasterRequired/);
+  assert.equal(game.items.length, 0);
+  assert.equal(game.folders.length, 0);
+});
+
+test("feature controls require actor control and an installed feature item", async () => {
+  configureFoundryWorld();
+  const actor = createActor(10);
+  game.actors.push(actor);
+  await installOnActor(actor, "str");
+
+  actor.isOwner = false;
+  game.user.isGM = false;
+  await assert.rejects(() => usePerfectParry(actor), /ActorPermission/);
+
+  actor.isOwner = true;
+  actor.items = actor.items.filter((item) => item.flags?.[MODULE_ID]?.contentId !== "perfect-parry");
+  await assert.rejects(() => usePerfectParry(actor), /FeatureMissing/);
+});
