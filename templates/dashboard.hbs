@@ -41,7 +41,7 @@
         <select name="actorId">
           <option value="">{{localize "runyth-order-class-heavenly-restriction.Dashboard.ActorPlaceholder"}}</option>
           {{#each actors}}
-            <option value="{{id}}">{{name}} · {{localize "runyth-order-class-heavenly-restriction.Dashboard.FighterLevel"}} {{fighterLevel}} · {{#if installed}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Installed"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.NotInstalled"}}{{/if}}</option>
+            <option value="{{id}}" data-level="{{fighterLevel}}" data-installed="{{installed}}" data-ability="{{interferenceAbility}}">{{name}} · {{localize "runyth-order-class-heavenly-restriction.Dashboard.FighterLevel"}} {{fighterLevel}} · {{#if installed}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.Installed"}}{{else}}{{localize "runyth-order-class-heavenly-restriction.Dashboard.NotInstalled"}}{{/if}}</option>
           {{/each}}
         </select>
       </label>
@@ -53,19 +53,19 @@
       </label>
     </div>
     <div class="rohr-actions">
-      <button type="button" data-action="installActor"><i class="fa-solid fa-user-plus"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Install"}}</button>
-      <button type="button" data-action="syncActor"><i class="fa-solid fa-arrows-rotate"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Sync"}}</button>
-      <button type="button" data-action="resetActor"><i class="fa-solid fa-bed"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.ResetResources"}}</button>
-      <button type="button" class="danger" data-action="uninstallActor"><i class="fa-solid fa-user-minus"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Uninstall"}}</button>
+      <button type="button" data-action="installActor" data-min-level="3"><i class="fa-solid fa-user-plus"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Install"}}</button>
+      <button type="button" data-action="syncActor" data-requires-installed><i class="fa-solid fa-arrows-rotate"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Sync"}}</button>
+      <button type="button" data-action="resetActor" data-requires-installed><i class="fa-solid fa-bed"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.ResetResources"}}</button>
+      <button type="button" class="danger" data-action="uninstallActor" data-requires-installed><i class="fa-solid fa-user-minus"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Uninstall"}}</button>
     </div>
   </section>
 
   <section class="rohr-panel">
     <h2><i class="fa-solid fa-bolt"></i> {{localize "runyth-order-class-heavenly-restriction.Dashboard.Features"}}</h2>
     <div class="rohr-actions rohr-feature-actions">
-      <button type="button" data-action="arcaneInterference">{{localize "runyth-order-class-heavenly-restriction.Dashboard.ArcaneInterference"}}</button>
-      <button type="button" data-action="perfectParry">{{localize "runyth-order-class-heavenly-restriction.Dashboard.PerfectParry"}}</button>
-      <button type="button" data-action="absoluteRestriction">{{localize "runyth-order-class-heavenly-restriction.Dashboard.AbsoluteRestriction"}}</button>
+      <button type="button" data-action="arcaneInterference" data-requires-installed data-min-level="3">{{localize "runyth-order-class-heavenly-restriction.Dashboard.ArcaneInterference"}}</button>
+      <button type="button" data-action="perfectParry" data-requires-installed data-min-level="10">{{localize "runyth-order-class-heavenly-restriction.Dashboard.PerfectParry"}}</button>
+      <button type="button" data-action="absoluteRestriction" data-requires-installed data-min-level="18">{{localize "runyth-order-class-heavenly-restriction.Dashboard.AbsoluteRestriction"}}</button>
     </div>
   </section>
 

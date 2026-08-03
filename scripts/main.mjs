@@ -21,6 +21,14 @@ import {
 
 const syncTimers = new Map();
 
+function openDashboard() {
+  if (!game.user?.isGM) {
+    ui.notifications.warn(game.i18n.localize(`${MODULE_ID}.Errors.GameMasterRequired`));
+    return null;
+  }
+  return new HeavenlyRestrictionDashboard().render({ force: true });
+}
+
 function registerCoreProvider() {
   const core = game.modules.get(CORE_MODULE_ID);
   const api = core?.api;
@@ -34,7 +42,7 @@ function registerCoreProvider() {
     version: MODULE_VERSION,
     category: "class",
     content: "heavenly-restriction",
-    openDashboard: () => new HeavenlyRestrictionDashboard().render({ force: true })
+    openDashboard
   });
 }
 
@@ -43,7 +51,7 @@ function exposeApi() {
   module.api = Object.freeze({
     version: MODULE_VERSION,
     content: CONTENT_PACKAGE,
-    openDashboard: () => new HeavenlyRestrictionDashboard().render({ force: true }),
+    openDashboard,
     importWorldContent,
     deleteWorldContent,
     createWorldExport,

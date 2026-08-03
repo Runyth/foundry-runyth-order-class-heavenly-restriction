@@ -17,6 +17,37 @@ import {
 } from "../services/foundry-service.mjs";
 import { logger } from "../logger.mjs";
 
+
+function clampDashboardPosition(state = {}) {
+  const viewportWidth = Math.max(320, window.innerWidth);
+  const viewportHeight = Math.max(320, window.innerHeight);
+  const width = Math.min(viewportWidth, Math.max(Math.min(544, viewportWidth), Number(state.width) || 900));
+  const height = Math.min(viewportHeight, Math.max(Math.min(480, viewportHeight), Number(state.height) || 720));
+  return {
+    width,
+    height,
+    left: Math.min(Math.max(0, Number(state.left) || 0), Math.max(0, viewportWidth - width)),
+    top: Math.min(Math.max(0, Number(state.top) || 0), Math.max(0, viewportHeight - height))
+  };
+}
+
+function updateActorControls(app) {
+  const actorSelect = app.element.querySelector("[name='actorId']");
+  const selected = actorSelect?.selectedOptions?.[0];
+  const hasActor = Boolean(selected?.value);
+  const level = Number(selected?.dataset.level ?? 0);
+  const installed = selected?.dataset.installed === "true";
+  const ability = app.element.querySelector("[name='interferenceAbility']");
+  if (hasActor && ability && ["str", "dex"].includes(selected.dataset.ability)) {
+    ability.value = selected.dataset.ability;
+  }
+  for (const button of app.element.querySelectorAll("button[data-min-level], button[data-requires-installed]")) {
+    const minimumLevel = Number(button.dataset.minLevel ?? 0);
+    const requiresInstalled = button.hasAttribute("data-requires-installed");
+    button.disabled = !hasActor || level < minimumLevel || (requiresInstalled && !installed);
+  }
+}
+
 async function confirmAction(contentKey) {
   if (!game.settings.get(MODULE_ID, SETTING_KEYS.confirmationRequired)) return true;
   return foundry.applications.api.DialogV2.confirm({
@@ -108,12 +139,12 @@ async function absoluteRestrictionAction() {
 
 async function resetWindowAction() {
   await game.settings.set(MODULE_ID, SETTING_KEYS.dashboardState, {});
-  this.setPosition({
+  this.setPosition(clampDashboardPosition({
     width: 900,
     height: 720,
-    left: Math.max(0, Math.round((window.innerWidth - 900) / 2)),
-    top: Math.max(0, Math.round((window.innerHeight - 720) / 2))
-  });
+    left: Math.round((window.innerWidth - 900) / 2),
+    top: Math.round((window.innerHeight - 720) / 2)
+  }));
 }
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -163,7 +194,7 @@ export class HeavenlyRestrictionDashboard extends HandlebarsApplicationMixin(App
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
     const state = game.settings.get(MODULE_ID, SETTING_KEYS.dashboardState);
-    if (state && Object.keys(state).length) this.setPosition(state);
+    if (state && Object.keys(state).length) this.setPosition(clampDashboardPosition(state));
   }
 
   async _onRender(context, options) {
@@ -173,9 +204,15 @@ export class HeavenlyRestrictionDashboard extends HandlebarsApplicationMixin(App
     search?.addEventListener("input", () => {
       const query = search.value.trim().toLocaleLowerCase(game.i18n.lang);
       for (const option of select.options) {
-        option.hidden = query.length > 0 && !option.text.toLocaleLowerCase(game.i18n.lang).includes(query);
+        option.hidden = Boolean(option.value)
+          && query.length > 0
+          && !option.text.toLocaleLowerCase(game.i18n.lang).includes(query);
       }
+      if (select.selectedOptions[0]?.hidden) select.value = "";
+      updateActorControls(this);
     });
+    select?.addEventListener("change", () => updateActorControls(this));
+    updateActorControls(this);
   }
 
   async close(options = {}) {

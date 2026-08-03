@@ -374,7 +374,8 @@ export function getDashboardContext() {
       id: actor.id,
       name: actor.name,
       fighterLevel: getFighterLevel(actor),
-      installed: isActorInstalled(actor)
+      installed: isActorInstalled(actor),
+      interferenceAbility: actor.getFlag(MODULE_ID, "interferenceAbility") ?? "str"
     }))
     .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
   const managed = getManagedWorldItems();
