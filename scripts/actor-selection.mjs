@@ -168,12 +168,13 @@ export function buildActorPickerRows(actors, folders, options = {}) {
   }
 
   const rows = [];
+  const actorProfiles = options.actorProfiles;
   const actorRow = (actor, depth) => ({
     type: "actor",
     id: actor.id,
     name: actor.name,
     depth,
-    ...getActorClassProfile(actor)
+    ...(actorProfiles?.get(actor.id) ?? getActorClassProfile(actor))
   });
 
   const appendFolderTree = (rootFolder, initialDepth) => {

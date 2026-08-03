@@ -28,6 +28,14 @@ import {
   getClassIdentifier
 } from "../actor-selection.mjs";
 
+let dashboardRevision = 0;
+let dashboardSnapshot = null;
+
+export function invalidateDashboardContext() {
+  dashboardRevision += 1;
+  dashboardSnapshot = null;
+}
+
 function localize(key, data = {}) {
   return game.i18n.format(`${MODULE_ID}.${key}`, data);
 }
@@ -80,6 +88,7 @@ async function appendOperation(action, details = {}) {
     ...current
   ].slice(0, 50);
   await game.settings.set(MODULE_ID, SETTING_KEYS.operationLog, next);
+  invalidateDashboardContext();
 }
 
 export function getFighterLevel(actor) {
@@ -275,6 +284,7 @@ export async function syncActorFeatures(actor) {
     level
   );
   await actor.setFlag(MODULE_ID, "resources", resources);
+  invalidateDashboardContext();
   return { created: createSources.length, deleted: deleteIds.length };
 }
 
@@ -427,7 +437,7 @@ function actorDashboardData(actor) {
   };
 }
 
-export function getDashboardContext() {
+function createDashboardSnapshot() {
   const availableActors = game.actors
     .filter((actor) => actor.type === "character" && (actor.isOwner || game.user.isGM));
   const hierarchicalActorPicker = game.settings.get(
@@ -456,31 +466,66 @@ export function getDashboardContext() {
     .map(actorDashboardData)
     .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
   const actorDataById = new Map(actors.map((actor) => [actor.id, actor]));
-  const actorPickerRows = hierarchicalActorPicker
-    ? buildActorPickerRows(filtered.actors, game.folders, {
-        rootFolderId: actorFolderId,
-        locale: game.i18n.lang
-      }).map((row) => row.type === "actor"
-        ? { ...row, ...actorDataById.get(row.id), isActor: true }
-        : { ...row, isFolder: true })
-    : [];
   const managed = getManagedWorldItems();
+
   return {
-    actors,
-    actorPickerRows,
-    hierarchicalActorPicker,
-    actorFilterWarning: filtered.regexError
-      ? localize("Dashboard.InvalidRegex", { error: filtered.regexError })
-      : filtered.folderMissing
-        ? localize("Dashboard.MissingActorFolder")
-        : null,
-    importedCount: managed.length,
-    expectedCount: 8,
-    worldContentComplete: managed.length === 8,
-    foundryVersion: game.version,
-    systemVersion: game.system.version,
-    coreActive: game.modules.get("runyth-order")?.active === true,
-    operationLog: game.settings.get(MODULE_ID, SETTING_KEYS.operationLog) ?? []
+    gameReference: game,
+    revision: dashboardRevision,
+    filteredActors: filtered.actors,
+    actorDataById,
+    actorFolderId,
+    actorPickerRows: null,
+    context: Object.freeze({
+      actors: Object.freeze(actors),
+      hierarchicalActorPicker,
+      actorFilterWarning: filtered.regexError
+        ? localize("Dashboard.InvalidRegex", { error: filtered.regexError })
+        : filtered.folderMissing
+          ? localize("Dashboard.MissingActorFolder")
+          : null,
+      importedCount: managed.length,
+      expectedCount: 8,
+      worldContentComplete: managed.length === 8,
+      foundryVersion: game.version,
+      systemVersion: game.system.version,
+      coreActive: game.modules.get("runyth-order")?.active === true,
+      operationLog: Object.freeze([...(game.settings.get(MODULE_ID, SETTING_KEYS.operationLog) ?? [])])
+    })
+  };
+}
+
+function currentDashboardSnapshot() {
+  if (
+    !dashboardSnapshot
+    || dashboardSnapshot.gameReference !== game
+    || dashboardSnapshot.revision !== dashboardRevision
+  ) {
+    dashboardSnapshot = createDashboardSnapshot();
+  }
+  return dashboardSnapshot;
+}
+
+export function getDashboardActorPickerRows() {
+  const snapshot = currentDashboardSnapshot();
+  if (!snapshot.context.hierarchicalActorPicker) return [];
+  if (!snapshot.actorPickerRows) {
+    snapshot.actorPickerRows = Object.freeze(buildActorPickerRows(snapshot.filteredActors, game.folders, {
+      rootFolderId: snapshot.actorFolderId,
+      locale: game.i18n.lang,
+      actorProfiles: snapshot.actorDataById
+    }).map((row) => row.type === "actor"
+      ? Object.freeze({ ...row, ...snapshot.actorDataById.get(row.id), isActor: true })
+      : Object.freeze({ ...row, isFolder: true })));
+  }
+  return snapshot.actorPickerRows;
+}
+
+export function getDashboardContext(options = {}) {
+  const includeActorPickerRows = options.includeActorPickerRows !== false;
+  const snapshot = currentDashboardSnapshot();
+  return {
+    ...snapshot.context,
+    actorPickerRows: includeActorPickerRows ? getDashboardActorPickerRows() : []
   };
 }
 
