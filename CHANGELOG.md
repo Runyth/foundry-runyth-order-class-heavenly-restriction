@@ -2,6 +2,17 @@
 
 All notable changes to **Runyth Order: Class Heavenly Restriction** are documented here.
 
+## [1.0.3] - 2026-10-31
+
+### Publication
+
+- Pointed the public repository, manifest, and download URLs at `foundry-runyth-order-class-heavenly-restriction`.
+- Published `module.json` and `runyth-order-class-heavenly-restriction-v1.0.3.zip` on the GitHub release so Foundry can install from the manifest URL.
+- Release source archives now replace developer Git configuration with a credential-free config.
+- Removed obsolete red-phase test logs.
+- Licensed the homebrew subclass content under CC BY-SA 4.0.
+- Licensed the source code under AGPL-3.0-or-later.
+
 ## [1.0.2] - 2026-08-03
 
 ### Fixed
@@ -29,14 +40,6 @@ All notable changes to **Runyth Order: Class Heavenly Restriction** are document
 - Added a repeatable synthetic benchmark covering 5,000 Actors and 500 Actor folders to the standard quality and release gates.
 - Added a focused runtime-log analysis separating the module-specific provider error from unrelated third-party warnings and failures.
 - Preserved the subclass content, actor eligibility rules, simple picker default, hierarchical filter semantics, automation, import/export schema, and security boundaries.
-
-### Publication
-
-- Pointed the public repository, manifest, and download URLs at `foundry-runyth-order-class-heavenly-restriction`.
-- Release source archives now replace developer Git configuration with a credential-free config.
-- Removed obsolete red-phase test logs.
-- Licensed the homebrew subclass content under CC BY-SA 4.0.
-- Licensed the source code under AGPL-3.0-or-later.
 
 ## [1.0.1] - 2026-08-03
 

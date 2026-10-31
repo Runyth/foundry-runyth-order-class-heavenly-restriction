@@ -156,7 +156,7 @@ if (!readme.includes(MODULE_TITLE) || !readme.includes(MODULE_VERSION)) {
   errors.push("README release identity is incomplete.");
 }
 const changelog = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
-if (!changelog.includes(`## [${MODULE_VERSION}] - 2026-08-03`)) {
+if (!changelog.includes(`## [${MODULE_VERSION}] - 2026-10-31`)) {
   errors.push("CHANGELOG does not contain the current dated release section.");
 }
 const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
