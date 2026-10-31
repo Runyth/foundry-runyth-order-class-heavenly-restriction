@@ -18,8 +18,6 @@ Use `master` as the default branch. Create focused feature or fix branches only 
 6. Commit the implementation with the appropriate capitalised type.
 7. Update documentation and audit reports.
 
-The repository includes `initial-test-failure.txt` as evidence of the first red phase.
-
 ## Commit format
 
 Use a capitalised Conventional Commit type and an imperative description.

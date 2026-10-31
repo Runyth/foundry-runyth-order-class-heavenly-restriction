@@ -35,9 +35,4 @@ Tests verify:
 
 ## Evidence
 
-Red-phase evidence is retained in:
-
-- `initial-v1.0.2-test-failure.txt`;
-- `batch-red.txt`.
-
-Final quality and benchmark output is generated into `test-results` during release packaging.
+Final quality and benchmark output is generated into `test-results` during release packaging. Workstation paths and obsolete red-phase logs are not retained in the repository.

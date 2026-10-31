@@ -38,8 +38,6 @@ Formatting, source fidelity, permissions, transactional rollback, manifest and l
 
 The documentation archive contains:
 
-- `initial-v1.0.2-test-failure.txt`;
-- `batch-red.txt`;
 - `test-results/quality-gates.txt`;
 - `test-results/performance-benchmark.txt`;
 - environment, Git revision/history/status, inventories, and checksums.

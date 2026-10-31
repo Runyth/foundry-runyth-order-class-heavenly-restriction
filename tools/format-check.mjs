@@ -3,10 +3,9 @@ import fs from "node:fs";
 import { ROOT, fail, listFiles, relative } from "./common.mjs";
 
 const extensions = new Set([".css", ".hbs", ".json", ".md", ".mjs", ".txt", ".yml", ".yaml"]);
-const ignored = new Set(["initial-test-failure.txt"]);
 const files = listFiles(".", (file) => {
   if (file.includes("/.git/") || file.includes("/dist/") || file.includes("/release/") || file.includes("/test-results/")) return false;
-  return extensions.has(file.slice(file.lastIndexOf("."))) && !ignored.has(relative(file));
+  return extensions.has(file.slice(file.lastIndexOf(".")));
 });
 const errors = [];
 
