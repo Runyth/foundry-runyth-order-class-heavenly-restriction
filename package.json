@@ -7,6 +7,10 @@
   "engines": {
     "node": ">=22.13.0 <27"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction.git"
+  },
   "scripts": {
     "test": "node --test --experimental-test-coverage tests/*.test.mjs",
     "validate": "node tools/validate.mjs",
