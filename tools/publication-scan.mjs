@@ -85,10 +85,18 @@ function isTextPath(filePath) {
   return TEXT_EXTENSIONS.has(path.extname(filePath).toLowerCase());
 }
 
+const REQUIRED_LICENCE_LINE = "Copyright © 2026  [Daniel Braniewski](https://brani.dev/)";
+
 export function prohibitedMatches(buffer, { identity = true } = {}) {
   const decoded = Buffer.isBuffer(buffer) ? buffer.toString("latin1") : String(buffer);
   const patterns = identity ? [...credentialPatterns, ...identityPatterns] : credentialPatterns;
   return patterns.filter(({ pattern }) => pattern.test(decoded)).map(({ source }) => source);
+}
+
+function textForIdentityScan(relative, buffer) {
+  const text = buffer.toString("utf8");
+  if (relative !== "README.md") return text;
+  return text.replace(REQUIRED_LICENCE_LINE, "");
 }
 
 function walk(root, current, files) {
@@ -122,7 +130,7 @@ export function scanTree(root, { includeGit = false } = {}) {
       continue;
     }
     if (!isTextPath(file)) continue;
-    const matches = prohibitedMatches(fs.readFileSync(file), { identity: true });
+    const matches = prohibitedMatches(textForIdentityScan(relative, fs.readFileSync(file)), { identity: true });
     if (matches.length) failures.push(`${relative}: ${[...new Set(matches)].join(", ")}`);
   }
   return failures;
