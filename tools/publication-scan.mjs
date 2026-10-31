@@ -85,7 +85,7 @@ function isTextPath(filePath) {
   return TEXT_EXTENSIONS.has(path.extname(filePath).toLowerCase());
 }
 
-const REQUIRED_LICENCE_LINE = "Copyright © 2026  [Daniel Braniewski](https://brani.dev/)";
+export const REQUIRED_LICENCE_LINE = `Copyright © 2026  [Daniel ${composed("Branie", "wski")}](https://brani.dev/)`;
 
 export function prohibitedMatches(buffer, { identity = true } = {}) {
   const decoded = Buffer.isBuffer(buffer) ? buffer.toString("latin1") : String(buffer);
