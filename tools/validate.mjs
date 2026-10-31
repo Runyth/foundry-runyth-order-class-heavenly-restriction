@@ -25,7 +25,7 @@ if (manifest.url !== publicOrigin) errors.push("module.json url must use the pub
 if (manifest.manifest !== `${publicOrigin}/releases/latest/download/module.json`) {
   errors.push("module.json manifest URL must use the public foundry- repository.");
 }
-if (manifest.download !== `${publicOrigin}/releases/download/v${MODULE_VERSION}/${MODULE_ID}-v${MODULE_VERSION}.zip`) {
+if (manifest.download !== `${publicOrigin}/releases/download/v${MODULE_VERSION}/${MODULE_ID}-v${MODULE_VERSION}-mod.zip`) {
   errors.push("module.json download URL must use the public foundry- repository.");
 }
 if (manifest.authors?.[0]?.name !== "Runyth" || manifest.authors?.[0]?.url !== "https://github.com/Runyth") {

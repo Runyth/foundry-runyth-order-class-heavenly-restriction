@@ -2,6 +2,13 @@
 
 All notable changes to **Runyth Order: Class Heavenly Restriction** are documented here.
 
+## [1.0.4] - 2026-10-31
+
+### Publication
+
+- Renamed the release archives to `runyth-order-class-heavenly-restriction-v1.0.4-mod.zip`, `-src.zip`, and `-doc.zip`.
+- Pointed the Foundry download URL at the `-mod` archive.
+
 ## [1.0.3] - 2026-10-31
 
 ### Publication

@@ -18,9 +18,9 @@ npm run package:release
 
 The packaging command creates:
 
-1. Full source repository ZIP, including Git history with a reconstructed, credential-free Git configuration. Developer identity, signing keys, remotes, and credential helpers are not archived.
-2. Runtime-only install ZIP.
-3. Documentation, reports, audits, changelog, and test-results ZIP.
+1. `<module-id>-v<version>-src.zip`, the source repository, including Git history with a reconstructed, credential-free Git configuration. Developer identity, signing keys, remotes, and credential helpers are not archived.
+2. `<module-id>-v<version>-mod.zip`, the runtime-only install archive. Its top-level directory remains the module ID.
+3. `<module-id>-v<version>-doc.zip`, the documentation, reports, audits, changelog, and test-results archive.
 4. SHA-256 checksum file.
 
 ## Git release
@@ -28,9 +28,9 @@ The packaging command creates:
 ```bash
 git status --short
 git log --oneline --decorate -20
-git tag -s v1.0.3 -m "Release: Runyth Order: Class Heavenly Restriction v1.0.3"
+git tag -s v1.0.4 -m "Release: Runyth Order: Class Heavenly Restriction v1.0.4"
 git push github master
-git push github v1.0.3
+git push github v1.0.4
 ```
 
 The repository's tagged-release workflow reruns all checks and publishes the runtime archive and manifest.
@@ -40,7 +40,7 @@ The repository's tagged-release workflow reruns all checks and publishes the run
 - Inspect archive file lists.
 - Extract each archive into a temporary directory.
 - Parse every JSON file.
-- Confirm the install ZIP has one top-level module-ID directory.
-- Confirm the source ZIP contains `.git/HEAD`, a credential-free `.git/config`, and no generated release archives, developer identity, or workstation paths.
-- Confirm the documentation ZIP contains no runtime secrets or Git object database.
+- Confirm the `-mod` ZIP has one top-level module-ID directory.
+- Confirm the `-src` ZIP contains `.git/HEAD`, a credential-free `.git/config`, and no generated release archives, developer identity, or workstation paths.
+- Confirm the `-doc` ZIP contains no runtime secrets or Git object database.
 - Compare SHA-256 checksums after transfer.

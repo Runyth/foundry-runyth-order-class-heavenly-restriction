@@ -12,9 +12,9 @@ import { scanTree } from "./publication-scan.mjs";
 
 const releaseDirectory = path.join(ROOT, "release");
 const testResultsDirectory = path.join(ROOT, "test-results");
-const sourceArchiveName = `${MODULE_ID}-v${MODULE_VERSION}-source.zip`;
-const installArchiveName = `${MODULE_ID}-v${MODULE_VERSION}.zip`;
-const documentationArchiveName = `${MODULE_ID}-v${MODULE_VERSION}-documentation.zip`;
+const sourceArchiveName = `${MODULE_ID}-v${MODULE_VERSION}-src.zip`;
+const installArchiveName = `${MODULE_ID}-v${MODULE_VERSION}-mod.zip`;
+const documentationArchiveName = `${MODULE_ID}-v${MODULE_VERSION}-doc.zip`;
 const sourceArchive = path.join(releaseDirectory, sourceArchiveName);
 const installArchive = path.join(releaseDirectory, installArchiveName);
 const documentationArchive = path.join(releaseDirectory, documentationArchiveName);
@@ -147,7 +147,7 @@ writeResult("git-revision.txt", run("git", ["rev-parse", "HEAD"], { capture: tru
 
 const staging = fs.mkdtempSync(path.join(os.tmpdir(), `${MODULE_ID}-release-`));
 try {
-  const sourceRoot = `${MODULE_ID}-v${MODULE_VERSION}-source`;
+  const sourceRoot = `${MODULE_ID}-v${MODULE_VERSION}-src`;
   const stagedSource = path.join(staging, sourceRoot);
   copyRepository(stagedSource);
   sanitizeCopiedGit(stagedSource);
@@ -174,7 +174,7 @@ try {
     `${hashFile(installArchive)}  ${installArchiveName}`
   ].join("\n"));
 
-  const documentationRoot = `${MODULE_ID}-v${MODULE_VERSION}-documentation`;
+  const documentationRoot = `${MODULE_ID}-v${MODULE_VERSION}-doc`;
   const documentationStage = path.join(staging, documentationRoot);
   fs.mkdirSync(documentationStage, { recursive: true });
   for (const entry of [

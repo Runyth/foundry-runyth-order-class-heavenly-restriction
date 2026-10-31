@@ -40,7 +40,7 @@
         "source": {
           "moduleId": "runyth-order-class-heavenly-restriction",
           "providerId": "runyth-order-class-heavenly-restriction",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "schemaVersion": 1,
           "contentId": "arcane-void"
         }
@@ -117,7 +117,7 @@
             "source": {
               "moduleId": "runyth-order-class-heavenly-restriction",
               "providerId": "runyth-order-class-heavenly-restriction",
-              "version": "1.0.3",
+              "version": "1.0.4",
               "schemaVersion": 1,
               "contentId": "superhuman-physique-effect"
             }
@@ -134,7 +134,7 @@
         "source": {
           "moduleId": "runyth-order-class-heavenly-restriction",
           "providerId": "runyth-order-class-heavenly-restriction",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "schemaVersion": 1,
           "contentId": "superhuman-physique"
         }
@@ -191,7 +191,7 @@
         "source": {
           "moduleId": "runyth-order-class-heavenly-restriction",
           "providerId": "runyth-order-class-heavenly-restriction",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "schemaVersion": 1,
           "contentId": "arcane-interference"
         }
@@ -243,7 +243,7 @@
         "source": {
           "moduleId": "runyth-order-class-heavenly-restriction",
           "providerId": "runyth-order-class-heavenly-restriction",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "schemaVersion": 1,
           "contentId": "arcane-rejection"
         }
@@ -300,7 +300,7 @@
         "source": {
           "moduleId": "runyth-order-class-heavenly-restriction",
           "providerId": "runyth-order-class-heavenly-restriction",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "schemaVersion": 1,
           "contentId": "perfect-parry"
         }
@@ -371,7 +371,7 @@
             "source": {
               "moduleId": "runyth-order-class-heavenly-restriction",
               "providerId": "runyth-order-class-heavenly-restriction",
-              "version": "1.0.3",
+              "version": "1.0.4",
               "schemaVersion": 1,
               "contentId": "heavenly-awareness-effect"
             }
@@ -388,7 +388,7 @@
         "source": {
           "moduleId": "runyth-order-class-heavenly-restriction",
           "providerId": "runyth-order-class-heavenly-restriction",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "schemaVersion": 1,
           "contentId": "heavenly-awareness"
         }
@@ -445,7 +445,7 @@
         "source": {
           "moduleId": "runyth-order-class-heavenly-restriction",
           "providerId": "runyth-order-class-heavenly-restriction",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "schemaVersion": 1,
           "contentId": "absolute-restriction"
         }
@@ -583,7 +583,7 @@
         "source": {
           "moduleId": "runyth-order-class-heavenly-restriction",
           "providerId": "runyth-order-class-heavenly-restriction",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "schemaVersion": 1,
           "contentId": "heavenly-restriction"
         }
