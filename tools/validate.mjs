@@ -4,6 +4,7 @@ import path from "node:path";
 import { CONTENT_PACKAGE, validateContentPackage } from "../scripts/content.mjs";
 import { MODULE_ID, MODULE_TITLE, MODULE_VERSION } from "../scripts/constants.mjs";
 import { ROOT, fail, flattenObject, listFiles, readJson, relative } from "./common.mjs";
+import { scanTree } from "./publication-scan.mjs";
 
 const errors = [];
 const manifest = readJson("module.json");
@@ -17,6 +18,7 @@ const exportEnvelopeSnapshot = readJson("source/EXPORT_ENVELOPE_EXAMPLE.json");
 if (manifest.id !== MODULE_ID) errors.push("module.json id does not match MODULE_ID.");
 if (manifest.title !== MODULE_TITLE) errors.push("module.json title does not match MODULE_TITLE.");
 if (manifest.version !== MODULE_VERSION || packageJson.version !== MODULE_VERSION) errors.push("Version values are not aligned.");
+for (const failure of scanTree(ROOT)) errors.push(`Publication: ${failure}`);
 if (manifest.compatibility?.minimum !== "13" || manifest.compatibility?.maximum !== "13") errors.push("Foundry compatibility must be v13-only.");
 const dnd5e = manifest.relationships?.systems?.find((entry) => entry.id === "dnd5e");
 if (!dnd5e

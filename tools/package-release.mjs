@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 
 import { MODULE_ID, MODULE_TITLE, MODULE_VERSION } from "../scripts/constants.mjs";
 import { ROOT } from "./common.mjs";
+import { scanTree } from "./publication-scan.mjs";
 
 const releaseDirectory = path.join(ROOT, "release");
 const testResultsDirectory = path.join(ROOT, "test-results");
@@ -38,14 +39,40 @@ function hashFile(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 
+function reconstructedGitConfig() {
+  const tab = "\t";
+  return [
+    "[core]",
+    `${tab}repositoryformatversion = 0`,
+    `${tab}filemode = true`,
+    `${tab}bare = false`,
+    `${tab}logallrefupdates = false`,
+    ""
+  ].join("\n");
+}
+
+function sanitizeCopiedGit(destination) {
+  const gitDir = path.join(destination, ".git");
+  fs.writeFileSync(path.join(gitDir, "config"), reconstructedGitConfig());
+  fs.rmSync(path.join(gitDir, "hooks"), { recursive: true, force: true });
+  fs.rmSync(path.join(gitDir, "opencode"), { force: true });
+  const configText = fs.readFileSync(path.join(gitDir, "config"), "utf8");
+  for (const needle of ["user.", "remote", "signingkey", "extraheader", "gpgsign", "credential", "includepath"]) {
+    if (configText.toLowerCase().includes(needle)) {
+      throw new Error(`Reconstructed Git config still contains ${needle}.`);
+    }
+  }
+}
+
 function copyRepository(destination) {
-  const excludedRoots = new Set(["dist", "node_modules", "release", "test-results"]);
+  const excludedRoots = new Set(["dist", "node_modules", "release", "test-results", "coverage", ".build", ".staging", ".idea", ".vscode"]);
   fs.cpSync(ROOT, destination, {
     recursive: true,
     filter(source) {
       const relative = path.relative(ROOT, source);
       if (!relative) return true;
       const root = relative.split(path.sep)[0];
+      if (root === ".env" || root.startsWith(".env.")) return false;
       return !excludedRoots.has(root) && !relative.endsWith(".DS_Store");
     }
   });
@@ -119,7 +146,13 @@ writeResult("git-revision.txt", run("git", ["rev-parse", "HEAD"], { capture: tru
 const staging = fs.mkdtempSync(path.join(os.tmpdir(), `${MODULE_ID}-release-`));
 try {
   const sourceRoot = `${MODULE_ID}-v${MODULE_VERSION}-source`;
-  copyRepository(path.join(staging, sourceRoot));
+  const stagedSource = path.join(staging, sourceRoot);
+  copyRepository(stagedSource);
+  sanitizeCopiedGit(stagedSource);
+  const publicationFailures = scanTree(stagedSource, { includeGit: true });
+  if (publicationFailures.length) {
+    throw new Error(`Publication scan failed:\n${publicationFailures.join("\n")}`);
+  }
   zipDirectory(staging, sourceRoot, sourceArchive);
 
   const installerRoot = path.join(ROOT, "dist", MODULE_ID);
@@ -146,10 +179,6 @@ try {
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "initial-test-failure.txt",
-    "initial-patch-test-failure.txt",
-    "initial-v1.0.2-test-failure.txt",
-    "batch-red.txt",
     "module.json",
     "package.json",
     "data",
@@ -166,9 +195,6 @@ try {
   const documentationInventory = verifyArchive(documentationArchive, documentationRoot, {
     required: [
       "CHANGELOG.md",
-      "initial-patch-test-failure.txt",
-      "initial-v1.0.2-test-failure.txt",
-      "batch-red.txt",
       "module.json",
       "data/heavenly-restriction.json",
       "lang/en.json",
