@@ -35,7 +35,8 @@ All notable changes to **Runyth Order: Class Heavenly Restriction** are document
 - Pointed the public repository, manifest, and download URLs at `foundry-runyth-order-class-heavenly-restriction`.
 - Release source archives now replace developer Git configuration with a credential-free config.
 - Removed obsolete red-phase test logs.
-- Licensed the homebrew subclass content under CC BY-SA 4.0. The software licence is unchanged.
+- Licensed the homebrew subclass content under CC BY-SA 4.0.
+- Licensed the source code under AGPL-3.0-or-later.
 
 ## [1.0.1] - 2026-08-03
 

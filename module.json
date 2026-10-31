@@ -61,7 +61,8 @@
       "orderName": "Runyth Order",
       "moduleKind": "Class",
       "contentName": "Heavenly Restriction",
-      "canonicalTitle": "Runyth Order: Class Heavenly Restriction"
+      "canonicalTitle": "Runyth Order: Class Heavenly Restriction",
+      "sourceCodeLicense": "AGPL-3.0-or-later"
     }
   }
 }

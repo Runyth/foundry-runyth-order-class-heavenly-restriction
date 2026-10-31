@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Runyth. See the LICENSE file for rights and obligations.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
@@ -15,7 +17,8 @@ test("Runyth Order provider descriptor satisfies API 1.0.0 validation", () => {
     orderName: "Runyth Order",
     moduleKind: "Class",
     contentName: "Heavenly Restriction",
-    canonicalTitle: "Runyth Order: Class Heavenly Restriction"
+    canonicalTitle: "Runyth Order: Class Heavenly Restriction",
+    sourceCodeLicense: "AGPL-3.0-or-later"
   });
 });
 

@@ -11,6 +11,7 @@
     "type": "git",
     "url": "https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction.git"
   },
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "test": "node --test --experimental-test-coverage tests/*.test.mjs",
     "validate": "node tools/validate.mjs",

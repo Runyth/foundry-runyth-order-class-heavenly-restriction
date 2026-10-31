@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Runyth. See the LICENSE file for rights and obligations.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -49,8 +51,18 @@ const expectedNaming = {
   orderName: "Runyth Order",
   moduleKind: "Class",
   contentName: "Heavenly Restriction",
-  canonicalTitle: MODULE_TITLE
+  canonicalTitle: MODULE_TITLE,
+  sourceCodeLicense: "AGPL-3.0-or-later"
 };
+if (packageJson.license !== "AGPL-3.0-or-later") errors.push("package.json licence must be AGPL-3.0-or-later.");
+const licenseText = fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8");
+if (!licenseText.includes("GNU AFFERO GENERAL PUBLIC LICENSE")) errors.push("LICENSE must contain the GNU AGPL text.");
+for (const sourceFile of listFiles(".", (file) => file.endsWith(".mjs"))) {
+  const sourceText = fs.readFileSync(sourceFile, "utf8");
+  if (!sourceText.startsWith("// SPDX-License-Identifier: AGPL-3.0-or-later\n")) {
+    errors.push(`${relative(sourceFile)} is missing the AGPL SPDX header.`);
+  }
+}
 if (JSON.stringify(manifest.flags?.runyth) !== JSON.stringify(expectedNaming)) {
   errors.push("Runyth Order manifest naming metadata is invalid.");
 }

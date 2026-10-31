@@ -1,5 +1,9 @@
 # Contributing
 
+## Licence
+
+The source code is `AGPL-3.0-or-later`. Keep the `SPDX-License-Identifier` header at the top of `.mjs` files. Homebrew subclass content remains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Publication
 
 Do not commit workstation paths, access tokens, private keys, player names, or world exports. The publication scan rejects those patterns. Release archives must not contain a developer Git configuration.
