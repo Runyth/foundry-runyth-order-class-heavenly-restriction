@@ -11,7 +11,7 @@ const SOURCE = Object.freeze({
   custom: "Runyth Order Homebrew",
   rules: "2024",
   revision: 1,
-  license: "All rights reserved",
+  license: "CC BY-SA 4.0",
   book: "Runyth Order"
 });
 

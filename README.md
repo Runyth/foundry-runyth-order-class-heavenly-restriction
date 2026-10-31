@@ -122,4 +122,4 @@ The repository uses test-driven commits, a protected `master` workflow, and capi
 
 ## License
 
-The source code is distributed under the terms in [LICENSE](LICENSE). The supplied homebrew subclass content is identified in module metadata as all rights reserved.
+The source code is distributed under the terms in [LICENSE](LICENSE). The supplied homebrew subclass content is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
