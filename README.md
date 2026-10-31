@@ -13,6 +13,7 @@ A complementary Foundry Virtual Tabletop module for **Runyth Order** that implem
 | Foundry VTT | 13 |
 | D&D 5e system | 5.2.0–5.3.99; verified against 5.3.3 |
 | Required module | Runyth Order 1.0.3 or newer |
+| Public repository | `foundry-runyth-order-class-heavenly-restriction` |
 
 ## Included subclass features
 
@@ -46,6 +47,14 @@ The module preserves the supplied homebrew rules text. It does not silently reba
 - Node-based unit, integration, source-fidelity, validation, deprecation, security, performance-benchmark, build, and installer-purity gates.
 
 ## Installation
+
+When the release is published, paste this manifest URL into Foundry's **Add-on Modules → Install Module** dialog:
+
+```text
+https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction/releases/latest/download/module.json
+```
+
+Manual installation:
 
 1. Install and activate Foundry VTT 13, D&D 5e 5.2.x or 5.3.x, and Runyth Order 1.0.3 or newer.
 2. Extract the install ZIP into the Foundry `Data/modules` directory.

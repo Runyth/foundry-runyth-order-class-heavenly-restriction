@@ -10,6 +10,14 @@
 
 The module deliberately declares a maximum D&D 5e version of 5.3.99 because the v14-compatible system line can change data models and hooks independently of the Foundry v13 target.
 
+## Foundry manifest installation
+
+When the release is published, paste this manifest URL into Foundry's **Add-on Modules → Install Module** dialog:
+
+```text
+https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction/releases/latest/download/module.json
+```
+
 ## Manual installation
 
 1. Stop the Foundry server.

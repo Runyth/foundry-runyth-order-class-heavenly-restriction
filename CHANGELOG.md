@@ -30,6 +30,11 @@ All notable changes to **Runyth Order: Class Heavenly Restriction** are document
 - Added a focused runtime-log analysis separating the module-specific provider error from unrelated third-party warnings and failures.
 - Preserved the subclass content, actor eligibility rules, simple picker default, hierarchical filter semantics, automation, import/export schema, and security boundaries.
 
+### Publication
+
+- Pointed the public repository, manifest, and download URLs at `foundry-runyth-order-class-heavenly-restriction`.
+- Release source archives now replace developer Git configuration with a credential-free config.
+
 ## [1.0.1] - 2026-08-03
 
 ### Fixed

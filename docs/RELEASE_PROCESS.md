@@ -18,7 +18,7 @@ npm run package:release
 
 The packaging command creates:
 
-1. Full source repository ZIP, including Git history.
+1. Full source repository ZIP, including Git history with a reconstructed, credential-free Git configuration. Developer identity, signing keys, remotes, and credential helpers are not archived.
 2. Runtime-only install ZIP.
 3. Documentation, reports, audits, changelog, and test-results ZIP.
 4. SHA-256 checksum file.
@@ -41,6 +41,6 @@ The repository's tagged-release workflow reruns all checks and publishes the run
 - Extract each archive into a temporary directory.
 - Parse every JSON file.
 - Confirm the install ZIP has one top-level module-ID directory.
-- Confirm the source ZIP contains `.git` and excludes generated release archives.
+- Confirm the source ZIP contains `.git/HEAD`, a credential-free `.git/config`, and no generated release archives, developer identity, or workstation paths.
 - Confirm the documentation ZIP contains no runtime secrets or Git object database.
 - Compare SHA-256 checksums after transfer.

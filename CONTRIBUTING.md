@@ -1,5 +1,9 @@
 # Contributing
 
+## Publication
+
+Do not commit workstation paths, access tokens, private keys, player names, or world exports. The publication scan rejects those patterns. Release archives must not contain a developer Git configuration.
+
 ## Branch policy
 
 Use `master` as the default branch. Create focused feature or fix branches only when collaboration requires them. Agent-specific branches are not part of this repository workflow.

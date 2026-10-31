@@ -20,4 +20,10 @@
 
 ## Reporting
 
-Report suspected vulnerabilities through the repository's private security-reporting channel when available. Include the module version, Foundry build, D&D 5e system version, reproduction steps, and relevant console output. Do not publish exploit details before a fix is available.
+Report suspected vulnerabilities privately through GitHub's private vulnerability reporting:
+
+```text
+https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction/security/advisories/new
+```
+
+Do not include world exports, access tokens, private keys, or player information in a public issue. Include the module version, Foundry build, D&D 5e system version, reproduction steps, and relevant console output. Do not publish exploit details before a fix is available.

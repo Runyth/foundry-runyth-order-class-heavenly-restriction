@@ -20,6 +20,7 @@ Reviewed risks include unauthorised world mutation, unauthorised actor mutation,
 | Deleted picker folder | Fail-closed empty result prevents accidental actor-scope expansion | Pass |
 | Log growth | 50-entry retention limit | Pass |
 | Installer leakage | Runtime allowlist and forbidden-file checks | Pass |
+| Source-archive identity leakage | Staged Git config is rewritten; publication scan rejects credentials and workstation paths | Pass |
 
 ## Residual risk
 
