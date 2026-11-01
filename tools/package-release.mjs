@@ -58,6 +58,7 @@ function sanitizeCopiedGit(destination) {
   fs.writeFileSync(path.join(gitDir, "config"), reconstructedGitConfig());
   fs.rmSync(path.join(gitDir, "hooks"), { recursive: true, force: true });
   fs.rmSync(path.join(gitDir, "opencode"), { force: true });
+  fs.rmSync(path.join(gitDir, "logs"), { recursive: true, force: true });
   const configText = fs.readFileSync(path.join(gitDir, "config"), "utf8");
   for (const needle of ["user.", "remote", "signingkey", "extraheader", "gpgsign", "credential", "includepath"]) {
     if (configText.toLowerCase().includes(needle)) {
@@ -215,7 +216,8 @@ try {
   const finalChecksums = [sourceArchive, installArchive, documentationArchive]
     .map((file) => `${hashFile(file)}  ${path.basename(file)}`)
     .join("\n");
-  fs.writeFileSync(path.join(releaseDirectory, "SHA256SUMS.txt"), `${finalChecksums}\n`);
+  const checksumName = `${MODULE_ID}-v${MODULE_VERSION}-SHA256SUMS.txt`;
+  fs.writeFileSync(path.join(releaseDirectory, checksumName), `${finalChecksums}\n`);
   fs.writeFileSync(path.join(releaseDirectory, "documentation-archive-inventory.txt"), documentationInventory);
 
   const metadata = {
