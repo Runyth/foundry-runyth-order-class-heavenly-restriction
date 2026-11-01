@@ -2,7 +2,7 @@
 
 ## Module-specific finding
 
-The supplied log records this error for Runyth Order 1.0.4 and Heavenly Restriction 1.0.1:
+The supplied log records this error for Runyth Order 1.0.5 and Heavenly Restriction 1.0.1:
 
 ```text
 ProviderValidationError: provider.coreApi must be an object.

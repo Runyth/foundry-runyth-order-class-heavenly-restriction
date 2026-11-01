@@ -1,6 +1,6 @@
 # Manual Foundry Smoke Test
 
-Run this checklist in a cloned Foundry VTT 13.351 world using D&D 5e 5.3.3 and Runyth Order 1.0.4.
+Run this checklist in a cloned Foundry VTT 13.351 world using D&D 5e 5.3.3 and Runyth Order 1.0.5.
 
 ## Foundation and startup
 

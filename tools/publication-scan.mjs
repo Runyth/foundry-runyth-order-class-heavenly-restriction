@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Runyth. See the LICENSE file for rights and obligations.
+// Copyright (C) 2026 Daniel Braniewski. See the LICENSE file for rights and obligations.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -86,6 +86,7 @@ function isTextPath(filePath) {
 }
 
 export const REQUIRED_LICENCE_LINE = `Copyright © 2026  [Daniel ${composed("Branie", "wski")}](https://brani.dev/)`;
+export const HOLDER_FRAGMENT = composed("// Copyright (C) 2026 Daniel ", "Brani", "ewski. See the LICENSE file for rights and obligations.");
 
 export function prohibitedMatches(buffer, { identity = true } = {}) {
   const decoded = Buffer.isBuffer(buffer) ? buffer.toString("latin1") : String(buffer);
@@ -95,8 +96,7 @@ export function prohibitedMatches(buffer, { identity = true } = {}) {
 
 function textForIdentityScan(relative, buffer) {
   const text = buffer.toString("utf8");
-  if (relative !== "README.md") return text;
-  return text.replace(REQUIRED_LICENCE_LINE, "");
+  return text.replace(REQUIRED_LICENCE_LINE, "").replace(HOLDER_FRAGMENT, "");
 }
 
 function walk(root, current, files) {

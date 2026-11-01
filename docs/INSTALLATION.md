@@ -21,7 +21,7 @@ https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction/releas
 ## Manual installation
 
 1. Stop the Foundry server.
-2. Extract `runyth-order-class-heavenly-restriction-v1.0.4-mod.zip` into `<Foundry Data>/modules`.
+2. Extract `runyth-order-class-heavenly-restriction-v1.0.5-mod.zip` into `<Foundry Data>/modules`.
 3. Verify this exact path exists:
 
    `Data/modules/runyth-order-class-heavenly-restriction/module.json`

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Runyth. See the LICENSE file for rights and obligations.
+// Copyright (C) 2026 Daniel Braniewski. See the LICENSE file for rights and obligations.
 export function yieldToMainThread() {
   if (typeof globalThis.scheduler?.yield === "function") return globalThis.scheduler.yield();
   return new Promise((resolve) => {

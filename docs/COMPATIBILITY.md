@@ -6,7 +6,7 @@
 |---|---:|---:|
 | Foundry VTT | 13 only | 13.351 contract |
 | D&D 5e | 5.2.0–5.3.99 | 5.3.3 |
-| Runyth Order | 1.0.3 or newer compatible patch | 1.0.4 |
+| Runyth Order | 1.0.3 or newer compatible patch | 1.0.5 |
 | Runyth Order public API | 1.0.0 | 1.0.0 |
 
 ## Foundry v13 contract

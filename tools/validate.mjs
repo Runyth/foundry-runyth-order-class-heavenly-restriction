@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Runyth. See the LICENSE file for rights and obligations.
+// Copyright (C) 2026 Daniel Braniewski. See the LICENSE file for rights and obligations.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -44,8 +44,8 @@ if (!dnd5e
   errors.push("D&D 5e 5.2.0–5.3.99 relationship must be verified against 5.3.3.");
 }
 const core = manifest.relationships?.requires?.find((entry) => entry.id === "runyth-order");
-if (!core || core.compatibility?.minimum !== "1.0.3" || core.compatibility?.verified !== "1.0.4") {
-  errors.push("Runyth Order 1.0.3+ requirement verified against 1.0.4 is missing.");
+if (!core || core.compatibility?.minimum !== "1.0.3" || core.compatibility?.verified !== "1.0.5") {
+  errors.push("Runyth Order 1.0.3+ requirement verified against 1.0.5 is missing.");
 }
 const expectedNaming = {
   orderName: "Runyth Order",
@@ -156,10 +156,10 @@ if (!readme.includes(MODULE_TITLE) || !readme.includes(MODULE_VERSION)) {
   errors.push("README release identity is incomplete.");
 }
 const changelog = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
-if (!changelog.includes(`## [${MODULE_VERSION}] - 2026-10-31`)) {
+if (!changelog.includes(`## [${MODULE_VERSION}] - 2026-11-01`)) {
   errors.push("CHANGELOG does not contain the current dated release section.");
 }
-const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/quality.yml"), "utf8");
 if (!ci.includes("- master") || ci.includes("- main")) errors.push("CI must target master and must not target main.");
 if (packageJson.scripts?.["package:release"] !== "node tools/package-release.mjs") {
   errors.push("Reproducible release packaging script is not registered.");

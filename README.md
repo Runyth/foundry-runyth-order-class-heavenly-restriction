@@ -8,7 +8,7 @@ A complementary Foundry Virtual Tabletop module for **Runyth Order** that implem
 |---|---|
 | Display name | Runyth Order: Class Heavenly Restriction |
 | Module ID | `runyth-order-class-heavenly-restriction` |
-| Version | `1.0.4` |
+| Version | `1.0.5` |
 | Default branch | `master` |
 | Foundry VTT | 13 |
 | D&D 5e system | 5.2.0–5.3.99; verified against 5.3.3 |

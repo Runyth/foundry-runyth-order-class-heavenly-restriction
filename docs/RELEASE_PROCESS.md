@@ -28,9 +28,9 @@ The packaging command creates:
 ```bash
 git status --short
 git log --oneline --decorate -20
-git tag -s v1.0.4 -m "Release: Runyth Order: Class Heavenly Restriction v1.0.4"
+git tag -s v1.0.5 -m "Release: Runyth Order: Class Heavenly Restriction v1.0.5"
 git push github master
-git push github v1.0.4
+git push github v1.0.5
 ```
 
 The repository's tagged-release workflow reruns all checks and publishes the runtime archive and manifest.

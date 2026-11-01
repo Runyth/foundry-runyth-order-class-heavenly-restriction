@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.5] - 2026-11-01
+
+### Fixed
+
+- Attributed the source licence headers to the same holder the README Licence chapter names so every module surface carries the same copyright holder.
+
 All notable changes to **Runyth Order: Class Heavenly Restriction** are documented here.
 
 ## [1.0.4] - 2026-10-31
