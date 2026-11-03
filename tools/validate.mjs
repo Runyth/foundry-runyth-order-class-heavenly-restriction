@@ -156,8 +156,9 @@ if (!readme.includes(MODULE_TITLE) || !readme.includes(MODULE_VERSION)) {
   errors.push("README release identity is incomplete.");
 }
 const changelog = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
-if (!changelog.includes(`## [${MODULE_VERSION}] - 2026-11-01`)) {
-  errors.push("CHANGELOG does not contain the current dated release section.");
+const changelogSection = /^## (\d+\.\d+\.\d+) — (\d{4}-\d{2}-\d{2})$/m.exec(changelog);
+if (!changelogSection || changelogSection[1] !== MODULE_VERSION) {
+  errors.push(`CHANGELOG does not contain the canonical dated release section for ${MODULE_VERSION}.`);
 }
 const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/quality.yml"), "utf8");
 if (!ci.includes("- master") || ci.includes("- main")) errors.push("CI must target master and must not target main.");
