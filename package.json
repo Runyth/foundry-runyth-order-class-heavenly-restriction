@@ -1,26 +1,33 @@
 {
-  "name": "runyth-order-class-heavenly-restriction",
-  "version": "1.0.5",
-  "private": true,
-  "type": "module",
   "description": "Foundry VTT v13 complementary module for Runyth Order: Class Heavenly Restriction.",
   "engines": {
     "node": ">=22.13.0 <27"
   },
+  "license": "AGPL-3.0-or-later",
+  "name": "runyth-order-class-heavenly-restriction",
+  "packageManager": "npm@11.16.0",
+  "private": true,
   "repository": {
     "type": "git",
     "url": "https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction.git"
   },
-  "license": "AGPL-3.0-or-later",
   "scripts": {
-    "test": "node --test --experimental-test-coverage tests/*.test.mjs",
-    "validate": "node tools/validate.mjs",
-    "audit": "node tools/audit.mjs",
-    "format:check": "node tools/format-check.mjs",
+    "adopt": "node tools/adopt-existing.mjs",
+    "audit": "node tools/audit-foundry.mjs",
+    "benchmark:performance": "node tools/performance-benchmark.mjs",
+    "bootstrap": "node tools/bootstrap.mjs",
     "build": "node tools/build.mjs",
-    "verify:release": "node tools/verify-release.mjs",
-    "check": "npm run format:check && npm run test && npm run validate && npm run audit && npm run benchmark:performance && npm run build && npm run verify:release",
+    "check": "node tools/check.mjs",
+    "format": "node tools/format.mjs --write",
+    "format:check": "node tools/format.mjs --check",
     "package:release": "node tools/package-release.mjs",
-    "benchmark:performance": "node tools/performance-benchmark.mjs"
-  }
+    "release:assert": "node tools/assert-release-tag.mjs",
+    "template:sync": "node tools/template-sync.mjs",
+    "test": "node --test --test-reporter=spec",
+    "validate": "node tools/validate.mjs",
+    "verify:release": "node tools/verify-release.mjs",
+    "version:set": "node tools/set-version.mjs"
+  },
+  "type": "module",
+  "version": "1.0.5"
 }

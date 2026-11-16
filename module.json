@@ -1,25 +1,31 @@
 {
-  "id": "runyth-order-class-heavenly-restriction",
-  "title": "Runyth Order: Class Heavenly Restriction",
-  "description": "A Foundry VTT v13 and D&D 5e 2024 complementary content module for the Heavenly Restriction Fighter subclass.",
-  "version": "1.0.5",
-  "compatibility": {
-    "minimum": "13",
-    "verified": "13",
-    "maximum": "13"
-  },
   "authors": [
     {
       "name": "Runyth",
       "url": "https://github.com/Runyth"
     }
   ],
+  "changelog": "CHANGELOG.md",
+  "compatibility": {
+    "maximum": "13",
+    "minimum": "13",
+    "verified": "13"
+  },
+  "description": "A Foundry VTT v13 and D&D 5e 2024 complementary content module for the Heavenly Restriction Fighter subclass.",
+  "download": "https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction/releases/download/v1.0.5/runyth-order-class-heavenly-restriction-v1.0.5-mod.zip",
   "esmodules": [
     "scripts/main.mjs"
   ],
-  "styles": [
-    "styles/module.css"
-  ],
+  "flags": {
+    "runyth": {
+      "canonicalTitle": "Runyth Order: Class Heavenly Restriction",
+      "contentName": "Heavenly Restriction",
+      "moduleKind": "Class",
+      "orderName": "Runyth Order",
+      "sourceCodeLicense": "AGPL-3.0-or-later"
+    }
+  },
+  "id": "runyth-order-class-heavenly-restriction",
   "languages": [
     {
       "lang": "en",
@@ -27,42 +33,36 @@
       "path": "lang/en.json"
     }
   ],
+  "license": "LICENSE",
+  "manifest": "https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction/releases/latest/download/module.json",
+  "readme": "README.md",
   "relationships": {
-    "systems": [
-      {
-        "id": "dnd5e",
-        "type": "system",
-        "compatibility": {
-          "minimum": "5.2.0",
-          "verified": "5.3.3",
-          "maximum": "5.3.99"
-        }
-      }
-    ],
     "requires": [
       {
-        "id": "runyth-order",
-        "type": "module",
         "compatibility": {
           "minimum": "1.0.3",
           "verified": "1.0.5"
-        }
+        },
+        "id": "runyth-order",
+        "type": "module"
+      }
+    ],
+    "systems": [
+      {
+        "compatibility": {
+          "maximum": "5.3.99",
+          "minimum": "5.2.0",
+          "verified": "5.3.3"
+        },
+        "id": "dnd5e",
+        "type": "system"
       }
     ]
   },
+  "styles": [
+    "styles/module.css"
+  ],
+  "title": "Runyth Order: Class Heavenly Restriction",
   "url": "https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction",
-  "manifest": "https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction/releases/latest/download/module.json",
-  "download": "https://github.com/Runyth/foundry-runyth-order-class-heavenly-restriction/releases/download/v1.0.5/runyth-order-class-heavenly-restriction-v1.0.5-mod.zip",
-  "license": "LICENSE",
-  "readme": "README.md",
-  "changelog": "CHANGELOG.md",
-  "flags": {
-    "runyth": {
-      "orderName": "Runyth Order",
-      "moduleKind": "Class",
-      "contentName": "Heavenly Restriction",
-      "canonicalTitle": "Runyth Order: Class Heavenly Restriction",
-      "sourceCodeLicense": "AGPL-3.0-or-later"
-    }
-  }
+  "version": "1.0.5"
 }

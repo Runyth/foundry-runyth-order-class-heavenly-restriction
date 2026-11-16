@@ -12,3 +12,10 @@ coverage/
 .env.*
 .idea/
 .vscode/
+# --- Runyth template managed (begin) ---
+.nyc_output/
+.cache/
+.runyth-template-source/
+!.env.example
+Thumbs.db
+# --- Runyth template managed (end) ---

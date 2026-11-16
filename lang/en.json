@@ -1,151 +1,151 @@
 {
   "runyth-order-class-heavenly-restriction": {
-    "Settings": {
-      "Dashboard": {
-        "Name": "Heavenly Restriction Dashboard",
-        "Label": "Open Dashboard",
-        "Hint": "Manage content, actors, feature resources, imports, exports, and module health."
-      },
-      "ContentFolder": {
-        "Name": "Imported Content Folder",
-        "Hint": "The root Item folder used by idempotent world content imports."
-      },
-      "Confirmation": {
-        "Name": "Confirm Destructive Actions",
-        "Hint": "Require confirmation before deleting world content or removing the subclass from an actor."
-      },
-      "AutomationWarnings": {
-        "Name": "Show Arcane Void Warnings",
-        "Hint": "Show a warning when Arcane Void blocks a spell, Spell Scroll, or explicitly Spellcaster-gated item."
-      },
-      "AutoSync": {
-        "Name": "Automatically Sync Actor Features",
-        "Hint": "Synchronise level-gated subclass features after a managed Fighter class or subclass item changes."
-      },
-      "Debug": {
-        "Name": "Enable Debug Logging",
-        "Hint": "Write additional diagnostic information to the browser console."
-      },
-      "HierarchicalActorPicker": {
-        "Name": "Enable Hierarchical Actor Picker",
-        "Hint": "Replace the default actor drop-down with a scalable, scrollable folder hierarchy. The simple drop-down remains the default."
-      },
-      "ActorNameRegex": {
-        "Name": "Actor Name Regular Expression",
-        "Hint": "When the hierarchical picker is enabled, show only character actors whose names match this case-insensitive regular expression. Leave empty to allow every name."
-      },
-      "ActorFolder": {
-        "Name": "Selectable Actor Folder",
-        "Hint": "When the hierarchical picker is enabled, restrict selectable actors to this Actor folder. Choose all folders to disable folder filtering.",
-        "All": "All Actor Folders"
-      },
-      "ActorFolderRecursive": {
-        "Name": "Include Actor Subfolders",
-        "Hint": "When a selectable Actor folder is configured, include actors in all descendant folders. Disable this to allow actors from the selected folder only."
-      }
-    },
-    "Dashboard": {
-      "Title": "Runyth Order: Class Heavenly Restriction",
-      "Subtitle": "Foundry VTT v13 content and actor management",
-      "Health": "System Health",
-      "Content": "World Content",
-      "Actors": "Actor Installation",
-      "Features": "Feature Controls",
-      "Operations": "Recent Operations",
-      "Foundry": "Foundry",
-      "System": "D&D 5e",
-      "Core": "Runyth Order",
-      "Active": "Active",
-      "Inactive": "Inactive",
-      "Imported": "Imported Items",
-      "Complete": "Complete",
-      "Incomplete": "Incomplete",
-      "ImportWorld": "Import or Update Content",
-      "DeleteWorld": "Delete Imported Content",
-      "ExportWorld": "Export JSON",
-      "ImportJson": "Import JSON",
-      "ImportFile": "Validated export file",
-      "ActorSearch": "Filter actors",
-      "Actor": "Actor",
-      "ActorPlaceholder": "Select a character",
-      "FighterLevel": "Fighter level",
-      "Installed": "Installed",
-      "NotInstalled": "Not installed",
-      "InterferenceAbility": "Arcane Interference ability",
-      "Strength": "Strength",
-      "Dexterity": "Dexterity",
-      "Install": "Install or Update",
-      "Sync": "Synchronise Features",
-      "Uninstall": "Remove from Actor",
-      "ResetResources": "Reset Long-Rest Resources",
-      "ArcaneInterference": "Use Arcane Interference",
-      "PerfectParry": "Roll Perfect Parry",
-      "AbsoluteRestriction": "Activate Absolute Restriction",
-      "ResetWindow": "Reset Window Position and Size",
-      "NoOperations": "No operations have been recorded yet.",
-      "CharacterLevel": "character level",
-      "NoClass": "No class",
-      "NoSelectableActors": "No character actors match the configured picker filters.",
-      "InvalidRegex": "The actor-name regular expression is invalid and was ignored: {error}",
-      "MissingActorFolder": "The configured Actor folder no longer exists. No actors are exposed until the setting is corrected.",
-      "InterferenceAbilityHint": "Strength uses the actor’s Strength modifier; Dexterity uses the actor’s Dexterity modifier. Both use the same proficiency bonus.",
-      "GettingStarted": "Getting Started"
-    },
-    "Features": {
-      "ArcaneInterference": "Arcane Interference",
-      "AbsoluteRestriction": "Absolute Restriction"
-    },
     "Chat": {
+      "AbsoluteRestriction": "Absolute Restriction is active for 1 minute. Movement speeds are doubled. Apply the additional reaction, Difficult Terrain, vertical and liquid movement, Opportunity Attack, and Action Surge clauses from the feature description.",
       "ArcaneInterference": "Constitution saving throw DC {dc}. The spell must be level {proficiency} or lower. On a failed save, the spell fails and its spell slot is expended.",
       "PerfectParry": "{actor} uses Perfect Parry. Reduce the triggering melee weapon attack's damage by the rolled total.",
-      "AbsoluteRestriction": "Absolute Restriction is active for 1 minute. Movement speeds are doubled. Apply the additional reaction, Difficult Terrain, vertical and liquid movement, Opportunity Attack, and Action Surge clauses from the feature description.",
       "RemainingUses": "Uses remaining: {value}/{max}."
     },
     "Confirm": {
-      "Title": "Confirm Action",
       "DeleteWorld": "Delete every world Item imported by this module? Actor-embedded items are not removed.",
+      "Title": "Confirm Action",
       "UninstallActor": "Remove all Heavenly Restriction items, resources, and managed effects from the selected actor?"
     },
-    "Notifications": {
-      "Success": "Operation completed successfully.",
-      "Exported": "The module export was downloaded.",
-      "ArcaneVoidBlocked": "Arcane Void prevents this actor from using that magical or Spellcaster-gated activity."
+    "Dashboard": {
+      "AbsoluteRestriction": "Activate Absolute Restriction",
+      "Active": "Active",
+      "Actor": "Actor",
+      "ActorPlaceholder": "Select a character",
+      "ActorSearch": "Filter actors",
+      "Actors": "Actor Installation",
+      "ArcaneInterference": "Use Arcane Interference",
+      "CharacterLevel": "character level",
+      "Complete": "Complete",
+      "Content": "World Content",
+      "Core": "Runyth Order",
+      "DeleteWorld": "Delete Imported Content",
+      "Dexterity": "Dexterity",
+      "ExportWorld": "Export JSON",
+      "Features": "Feature Controls",
+      "FighterLevel": "Fighter level",
+      "Foundry": "Foundry",
+      "GettingStarted": "Getting Started",
+      "Health": "System Health",
+      "ImportFile": "Validated export file",
+      "ImportJson": "Import JSON",
+      "ImportWorld": "Import or Update Content",
+      "Imported": "Imported Items",
+      "Inactive": "Inactive",
+      "Incomplete": "Incomplete",
+      "Install": "Install or Update",
+      "Installed": "Installed",
+      "InterferenceAbility": "Arcane Interference ability",
+      "InterferenceAbilityHint": "Strength uses the actor’s Strength modifier; Dexterity uses the actor’s Dexterity modifier. Both use the same proficiency bonus.",
+      "InvalidRegex": "The actor-name regular expression is invalid and was ignored: {error}",
+      "MissingActorFolder": "The configured Actor folder no longer exists. No actors are exposed until the setting is corrected.",
+      "NoClass": "No class",
+      "NoOperations": "No operations have been recorded yet.",
+      "NoSelectableActors": "No character actors match the configured picker filters.",
+      "NotInstalled": "Not installed",
+      "Operations": "Recent Operations",
+      "PerfectParry": "Roll Perfect Parry",
+      "ResetResources": "Reset Long-Rest Resources",
+      "ResetWindow": "Reset Window Position and Size",
+      "Strength": "Strength",
+      "Subtitle": "Foundry VTT v13 content and actor management",
+      "Sync": "Synchronise Features",
+      "System": "D&D 5e",
+      "Title": "Runyth Order: Class Heavenly Restriction",
+      "Uninstall": "Remove from Actor"
     },
     "Errors": {
+      "Ability": "Arcane Interference must use Strength or Dexterity.",
       "ActorNotFound": "Select a valid actor.",
       "ActorPermission": "You do not have permission to modify this actor.",
-      "FighterLevel": "The selected actor must have at least 3 Fighter levels. Current Fighter level: {level}.",
-      "Ability": "Arcane Interference must use Strength or Dexterity.",
-      "NoUses": "No uses of this feature remain.",
-      "ImportFile": "Select a JSON export file first.",
-      "SubclassNotInstalled": "Install Heavenly Restriction on the selected actor first.",
       "FeatureLevel": "The selected actor has not unlocked this feature. Required Fighter level: {level}.",
+      "FeatureMissing": "The actor is missing the managed feature Item. Synchronise the actor before using this control.",
+      "FighterLevel": "The selected actor must have at least 3 Fighter levels. Current Fighter level: {level}.",
       "GameMasterRequired": "Only a Game Master can perform this world-level operation.",
-      "FeatureMissing": "The actor is missing the managed feature Item. Synchronise the actor before using this control."
+      "ImportFile": "Select a JSON export file first.",
+      "NoUses": "No uses of this feature remain.",
+      "SubclassNotInstalled": "Install Heavenly Restriction on the selected actor first."
+    },
+    "Features": {
+      "AbsoluteRestriction": "Absolute Restriction",
+      "ArcaneInterference": "Arcane Interference"
     },
     "GettingStarted": {
-      "Title": "Getting Started: Heavenly Restriction",
+      "AbilityChange": "The choice affects Arcane Interference only. It does not change attacks, damage, or other subclass features. Change it later by selecting the actor, choosing the other ability, and using “Install or Update” again.",
+      "AbilityFormula": "The saving throw DC is 8 + Proficiency Bonus + the modifier of the chosen ability.",
+      "AbilityTitle": "Arcane Interference Ability Choice",
       "Close": "Close",
+      "DexterityExplanation": "Choose Dexterity to calculate the DC from the actor’s current Dexterity modifier. This usually suits a Dexterity-focused Fighter.",
       "Introduction": "Use this dashboard to import the subclass content once for the world, install the subclass on eligible Fighter actors, keep level-gated features synchronised, and operate the supported feature workflows.",
-      "RequirementsTitle": "Requirements",
-      "RequirementSystem": "The world must use Foundry VTT v13, the supported D&D 5e system, and an active compatible Runyth Order core module.",
       "RequirementActor": "The target must be a character Actor with at least 3 levels in the Fighter class. Multiclass characters are supported; only Fighter levels determine subclass feature unlocks.",
       "RequirementPermission": "A Game Master can manage every eligible actor. Other users can operate only actors they own, while world imports and deletion remain Game Master actions.",
-      "SetupTitle": "Initial Setup",
-      "SetupImport": "Select “Import or Update Content” once to create or update the eight managed world Items.",
-      "SetupSelect": "Select the character Actor. The selector shows the actor’s real class breakdown and total character level.",
+      "RequirementSystem": "The world must use Foundry VTT v13, the supported D&D 5e system, and an active compatible Runyth Order core module.",
+      "RequirementsTitle": "Requirements",
       "SetupAbility": "Choose Strength or Dexterity for Arcane Interference before installation.",
+      "SetupImport": "Select “Import or Update Content” once to create or update the eight managed world Items.",
       "SetupInstall": "Select “Install or Update” to add the subclass and every feature unlocked by the actor’s current Fighter level.",
+      "SetupSelect": "Select the character Actor. The selector shows the actor’s real class breakdown and total character level.",
       "SetupSync": "After Fighter levels change, use “Synchronise Features” or keep automatic synchronisation enabled in module settings.",
-      "AbilityTitle": "Arcane Interference Ability Choice",
-      "AbilityFormula": "The saving throw DC is 8 + Proficiency Bonus + the modifier of the chosen ability.",
+      "SetupTitle": "Initial Setup",
       "StrengthExplanation": "Choose Strength to calculate the DC from the actor’s current Strength modifier. This usually suits a Strength-focused Fighter.",
-      "DexterityExplanation": "Choose Dexterity to calculate the DC from the actor’s current Dexterity modifier. This usually suits a Dexterity-focused Fighter.",
-      "AbilityChange": "The choice affects Arcane Interference only. It does not change attacks, damage, or other subclass features. Change it later by selecting the actor, choosing the other ability, and using “Install or Update” again.",
-      "UseTitle": "Using the Module",
+      "Title": "Getting Started: Heavenly Restriction",
+      "UseArcaneVoid": "Arcane Void automatically blocks spells, Spell Scrolls, and explicitly Spellcaster-gated activities for installed actors. Contextual tabletop rulings remain with the Game Master.",
       "UseFeatures": "Feature Controls consume the module-managed uses and create the corresponding roll, chat reminder, or Active Effect when supported.",
       "UseResources": "Proficiency Bonus uses refresh on a Long Rest. “Reset Long-Rest Resources” is available for correction or manual workflows.",
-      "UseArcaneVoid": "Arcane Void automatically blocks spells, Spell Scrolls, and explicitly Spellcaster-gated activities for installed actors. Contextual tabletop rulings remain with the Game Master."
+      "UseTitle": "Using the Module"
+    },
+    "Notifications": {
+      "ArcaneVoidBlocked": "Arcane Void prevents this actor from using that magical or Spellcaster-gated activity.",
+      "Exported": "The module export was downloaded.",
+      "Success": "Operation completed successfully."
+    },
+    "Settings": {
+      "ActorFolder": {
+        "All": "All Actor Folders",
+        "Hint": "When the hierarchical picker is enabled, restrict selectable actors to this Actor folder. Choose all folders to disable folder filtering.",
+        "Name": "Selectable Actor Folder"
+      },
+      "ActorFolderRecursive": {
+        "Hint": "When a selectable Actor folder is configured, include actors in all descendant folders. Disable this to allow actors from the selected folder only.",
+        "Name": "Include Actor Subfolders"
+      },
+      "ActorNameRegex": {
+        "Hint": "When the hierarchical picker is enabled, show only character actors whose names match this case-insensitive regular expression. Leave empty to allow every name.",
+        "Name": "Actor Name Regular Expression"
+      },
+      "AutoSync": {
+        "Hint": "Synchronise level-gated subclass features after a managed Fighter class or subclass item changes.",
+        "Name": "Automatically Sync Actor Features"
+      },
+      "AutomationWarnings": {
+        "Hint": "Show a warning when Arcane Void blocks a spell, Spell Scroll, or explicitly Spellcaster-gated item.",
+        "Name": "Show Arcane Void Warnings"
+      },
+      "Confirmation": {
+        "Hint": "Require confirmation before deleting world content or removing the subclass from an actor.",
+        "Name": "Confirm Destructive Actions"
+      },
+      "ContentFolder": {
+        "Hint": "The root Item folder used by idempotent world content imports.",
+        "Name": "Imported Content Folder"
+      },
+      "Dashboard": {
+        "Hint": "Manage content, actors, feature resources, imports, exports, and module health.",
+        "Label": "Open Dashboard",
+        "Name": "Heavenly Restriction Dashboard"
+      },
+      "Debug": {
+        "Hint": "Write additional diagnostic information to the browser console.",
+        "Name": "Enable Debug Logging"
+      },
+      "HierarchicalActorPicker": {
+        "Hint": "Replace the default actor drop-down with a scalable, scrollable folder hierarchy. The simple drop-down remains the default.",
+        "Name": "Enable Hierarchical Actor Picker"
+      }
     }
   },
   "runyth-order-class-heavenly-restriction.Dashboard.LoadingActors": "Loading actors…",

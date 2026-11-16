@@ -1,180 +1,180 @@
 {
-  "schemaVersion": 1,
-  "exportedAt": "2026-08-03T18:15:00.000Z",
-  "module": {
-    "id": "runyth-order-class-heavenly-restriction",
-    "title": "Runyth Order: Class Heavenly Restriction",
-    "version": "1.0.5"
-  },
-  "environment": {
-    "foundryVersion": "13.350",
-    "systemId": "dnd5e",
-    "systemVersion": "5.3.3"
-  },
   "content": {
-    "schemaVersion": 1,
     "module": {
       "id": "runyth-order-class-heavenly-restriction",
       "title": "Runyth Order: Class Heavenly Restriction",
       "version": "1.0.5"
     },
+    "schemaVersion": 1,
     "subclass": {
-      "id": "heavenly-restriction",
-      "name": "Heavenly Restriction",
       "classIdentifier": "fighter",
-      "rules": "2024",
-      "img": "icons/magic/control/silhouette-hold-change-blue.webp",
       "description": "<p>Those born with a Heavenly Restriction possess no connection to the arcane. They can never cast spells, channel magical energy, or manipulate the Weave. Instead, their bodies compensate for this absence by reaching impossible physical potential. Their reflexes become unmatched. Their senses surpass ordinary perception. Their movements transcend natural limitations. Against ordinary warriors, they are overwhelming martial combatants. Against spellcasters, they become living anomalies: Souls so empty that magic itself struggles to exist around them.</p>",
       "features": [
         {
-          "id": "arcane-void",
-          "name": "Arcane Void",
-          "level": 3,
-          "description": "<p>Your soul is forever closed to magic.</p><p>You permanently gain the following limitations:</p><ul><li>You cannot cast spells by any means.</li><li>You cannot use Spell Scrolls.</li><li>You cannot benefit from any feature or magic item that requires you to be a Spellcaster.</li></ul><p>You may still attune to and use magic items that do not require Spellcasting.</p>",
-          "img": "icons/magic/defensive/shield-barrier-deflect-teal.webp",
           "activation": "",
-          "uses": null,
-          "effects": []
+          "description": "<p>Your soul is forever closed to magic.</p><p>You permanently gain the following limitations:</p><ul><li>You cannot cast spells by any means.</li><li>You cannot use Spell Scrolls.</li><li>You cannot benefit from any feature or magic item that requires you to be a Spellcaster.</li></ul><p>You may still attune to and use magic items that do not require Spellcasting.</p>",
+          "effects": [],
+          "id": "arcane-void",
+          "img": "icons/magic/defensive/shield-barrier-deflect-teal.webp",
+          "level": 3,
+          "name": "Arcane Void",
+          "uses": null
         },
         {
-          "id": "superhuman-physique",
-          "name": "Superhuman Physique",
-          "level": 3,
-          "description": "<p>Your body develops beyond mortal limitations.</p><p>You gain the following benefits:</p><ul><li>Your walking speed increases by 10 feet.</li><li>You have Advantage on Athletics and Acrobatics ability checks.</li><li>Your Long Jump and High Jump distances are doubled.</li><li>You no longer require a running start to perform Long Jumps or High Jumps.</li></ul>",
-          "img": "icons/skills/movement/figure-running-gray.webp",
           "activation": "",
-          "uses": null,
+          "description": "<p>Your body develops beyond mortal limitations.</p><p>You gain the following benefits:</p><ul><li>Your walking speed increases by 10 feet.</li><li>You have Advantage on Athletics and Acrobatics ability checks.</li><li>Your Long Jump and High Jump distances are doubled.</li><li>You no longer require a running start to perform Long Jumps or High Jumps.</li></ul>",
           "effects": [
             {
-              "name": "Superhuman Physique",
-              "img": "icons/skills/movement/figure-running-gray.webp",
-              "transfer": true,
-              "disabled": false,
               "changes": [
                 {
                   "key": "system.attributes.movement.walk",
                   "mode": 2,
-                  "value": "10",
-                  "priority": 20
+                  "priority": 20,
+                  "value": "10"
                 },
                 {
                   "key": "flags.dnd5e.advantage.skill.ath",
                   "mode": 5,
-                  "value": "true",
-                  "priority": 20
+                  "priority": 20,
+                  "value": "true"
                 },
                 {
                   "key": "flags.dnd5e.advantage.skill.acr",
                   "mode": 5,
-                  "value": "true",
-                  "priority": 20
+                  "priority": 20,
+                  "value": "true"
                 }
               ],
+              "disabled": false,
               "flags": {
                 "runyth-order": {
                   "source": {
+                    "contentId": "superhuman-physique-effect",
                     "moduleId": "runyth-order-class-heavenly-restriction",
                     "providerId": "runyth-order-class-heavenly-restriction",
-                    "version": "1.0.5",
                     "schemaVersion": 1,
-                    "contentId": "superhuman-physique-effect"
+                    "version": "1.0.5"
                   }
                 },
                 "runyth-order-class-heavenly-restriction": {
                   "contentId": "superhuman-physique-effect",
                   "minimumLevel": 3
                 }
-              }
+              },
+              "img": "icons/skills/movement/figure-running-gray.webp",
+              "name": "Superhuman Physique",
+              "transfer": true
             }
-          ]
-        },
-        {
-          "id": "arcane-interference",
-          "name": "Arcane Interference",
+          ],
+          "id": "superhuman-physique",
+          "img": "icons/skills/movement/figure-running-gray.webp",
           "level": 3,
+          "name": "Superhuman Physique",
+          "uses": null
+        },
+        {
+          "activation": "reaction",
           "description": "<p>The emptiness of your soul disrupts nearby spellcasting.</p><p>When a creature you can see within 30 feet casts a spell whose level is equal to or lower than your current Proficiency Bonus, you may use your Reaction to interfere with its casting.</p><p>The caster must make a Constitution Saving Throw.</p><p><strong>Spell Save DC = 8 + your Proficiency Bonus + your Strength or Dexterity modifier (chosen when you gain this subclass).</strong></p><p>On a failed save: The spell fails. The spell slot is still expended. You may use this feature a number of times equal to your Proficiency Bonus, regaining all expended uses after a Long Rest.</p>",
+          "effects": [],
+          "id": "arcane-interference",
           "img": "icons/magic/control/debuff-energy-hold-blue-yellow.webp",
-          "activation": "reaction",
-          "uses": "@prof",
-          "effects": []
+          "level": 3,
+          "name": "Arcane Interference",
+          "uses": "@prof"
         },
         {
-          "id": "arcane-rejection",
-          "name": "Arcane Rejection",
-          "level": 7,
+          "activation": "",
           "description": "<p>Your body instinctively rejects supernatural influence.</p><p>You gain the following benefits:</p><ul><li>You gain Resistance to damage from spells.</li><li>Whenever you succeed on a Saving Throw against a spell, you may immediately move up to 10 feet without provoking Opportunity Attacks.</li></ul>",
+          "effects": [],
+          "id": "arcane-rejection",
           "img": "icons/magic/defensive/armor-shield-barrier-steel.webp",
-          "activation": "",
-          "uses": null,
-          "effects": []
+          "level": 7,
+          "name": "Arcane Rejection",
+          "uses": null
         },
         {
-          "id": "perfect-parry",
-          "name": "Perfect Parry",
-          "level": 10,
-          "description": "<p>Your reflexes have reached superhuman levels.</p><p>When you are hit by a melee weapon attack, you may use your Reaction to reduce the damage by: <strong>1d10 + your Proficiency Bonus + your Strength modifier.</strong></p><p>If this reduces the damage to 0, you may immediately make one melee weapon attack against the attacker as part of the same Reaction.</p><p>You may use this feature a number of times equal to your Proficiency Bonus, regaining all expended uses after a Long Rest.</p>",
-          "img": "icons/skills/melee/swords-parry-block-blue.webp",
           "activation": "reaction",
-          "uses": "@prof",
-          "effects": []
+          "description": "<p>Your reflexes have reached superhuman levels.</p><p>When you are hit by a melee weapon attack, you may use your Reaction to reduce the damage by: <strong>1d10 + your Proficiency Bonus + your Strength modifier.</strong></p><p>If this reduces the damage to 0, you may immediately make one melee weapon attack against the attacker as part of the same Reaction.</p><p>You may use this feature a number of times equal to your Proficiency Bonus, regaining all expended uses after a Long Rest.</p>",
+          "effects": [],
+          "id": "perfect-parry",
+          "img": "icons/skills/melee/swords-parry-block-blue.webp",
+          "level": 10,
+          "name": "Perfect Parry",
+          "uses": "@prof"
         },
         {
-          "id": "heavenly-awareness",
-          "name": "Heavenly Awareness",
-          "level": 15,
-          "description": "<p>Your senses have evolved beyond those of ordinary mortals.</p><p>You gain the following benefits:</p><ul><li>You gain Blindsight out to 10 feet.</li><li>You have Advantage on Wisdom (Perception) checks.</li><li>Invisible creatures within your Blindsight gain no benefit from being Invisible against you.</li><li>You automatically recognize purely magical illusions after observing them, provided they possess no physical substance.</li><li>You cannot be Surprised while conscious.</li></ul>",
-          "img": "icons/magic/perception/eye-ringed-glow-angry-teal.webp",
           "activation": "",
-          "uses": null,
+          "description": "<p>Your senses have evolved beyond those of ordinary mortals.</p><p>You gain the following benefits:</p><ul><li>You gain Blindsight out to 10 feet.</li><li>You have Advantage on Wisdom (Perception) checks.</li><li>Invisible creatures within your Blindsight gain no benefit from being Invisible against you.</li><li>You automatically recognize purely magical illusions after observing them, provided they possess no physical substance.</li><li>You cannot be Surprised while conscious.</li></ul>",
           "effects": [
             {
-              "name": "Heavenly Awareness",
-              "img": "icons/magic/perception/eye-ringed-glow-angry-teal.webp",
-              "transfer": true,
-              "disabled": false,
               "changes": [
                 {
                   "key": "system.attributes.senses.blindsight",
                   "mode": 4,
-                  "value": "10",
-                  "priority": 20
+                  "priority": 20,
+                  "value": "10"
                 },
                 {
                   "key": "flags.dnd5e.advantage.skill.prc",
                   "mode": 5,
-                  "value": "true",
-                  "priority": 20
+                  "priority": 20,
+                  "value": "true"
                 }
               ],
+              "disabled": false,
               "flags": {
                 "runyth-order": {
                   "source": {
+                    "contentId": "heavenly-awareness-effect",
                     "moduleId": "runyth-order-class-heavenly-restriction",
                     "providerId": "runyth-order-class-heavenly-restriction",
-                    "version": "1.0.5",
                     "schemaVersion": 1,
-                    "contentId": "heavenly-awareness-effect"
+                    "version": "1.0.5"
                   }
                 },
                 "runyth-order-class-heavenly-restriction": {
                   "contentId": "heavenly-awareness-effect",
                   "minimumLevel": 15
                 }
-              }
+              },
+              "img": "icons/magic/perception/eye-ringed-glow-angry-teal.webp",
+              "name": "Heavenly Awareness",
+              "transfer": true
             }
-          ]
+          ],
+          "id": "heavenly-awareness",
+          "img": "icons/magic/perception/eye-ringed-glow-angry-teal.webp",
+          "level": 15,
+          "name": "Heavenly Awareness",
+          "uses": null
         },
         {
-          "id": "absolute-restriction",
-          "name": "Absolute Restriction",
-          "level": 18,
-          "description": "<p>As a Bonus Action, you may release the full potential of your Heavenly Restriction for 1 minute. Once you use this feature, you cannot use it again until you finish a Long Rest.</p><p>While this feature is active:</p><ul><li>Your movement speed is doubled.</li><li>You gain one additional Reaction every round.</li><li>You ignore Difficult Terrain.</li><li>You can move across vertical surfaces and liquids without falling, provided you do not end your movement there.</li><li>Your Opportunity Attacks are made with Advantage.</li><li>Whenever you use Action Surge, you gain Resistance to all damage until the start of your next turn.</li></ul>",
-          "img": "icons/magic/control/buff-strength-muscle-damage-orange.webp",
           "activation": "bonus",
-          "uses": "1",
-          "effects": []
+          "description": "<p>As a Bonus Action, you may release the full potential of your Heavenly Restriction for 1 minute. Once you use this feature, you cannot use it again until you finish a Long Rest.</p><p>While this feature is active:</p><ul><li>Your movement speed is doubled.</li><li>You gain one additional Reaction every round.</li><li>You ignore Difficult Terrain.</li><li>You can move across vertical surfaces and liquids without falling, provided you do not end your movement there.</li><li>Your Opportunity Attacks are made with Advantage.</li><li>Whenever you use Action Surge, you gain Resistance to all damage until the start of your next turn.</li></ul>",
+          "effects": [],
+          "id": "absolute-restriction",
+          "img": "icons/magic/control/buff-strength-muscle-damage-orange.webp",
+          "level": 18,
+          "name": "Absolute Restriction",
+          "uses": "1"
         }
-      ]
+      ],
+      "id": "heavenly-restriction",
+      "img": "icons/magic/control/silhouette-hold-change-blue.webp",
+      "name": "Heavenly Restriction",
+      "rules": "2024"
     }
-  }
+  },
+  "environment": {
+    "foundryVersion": "13.350",
+    "systemId": "dnd5e",
+    "systemVersion": "5.3.3"
+  },
+  "exportedAt": "2026-08-03T18:15:00.000Z",
+  "module": {
+    "id": "runyth-order-class-heavenly-restriction",
+    "title": "Runyth Order: Class Heavenly Restriction",
+    "version": "1.0.5"
+  },
+  "schemaVersion": 1
 }
